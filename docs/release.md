@@ -91,7 +91,7 @@ Telefon, pionowo, minimum 2, najlepiej 6 do 8. Zrób je na emulatorze z prawdziw
 8. Podsumowanie trasy z rekordem.
 
 Zrzut z emulatora: `adb exec-out screencap -p > zrzut1.png`.
-Grafika „feature graphic” 1024 x 500: złota kierownica z ikony na tle `#0B0B0D` i nazwa w Cormorant Garamond.
+Grafika „feature graphic” 1024 x 500: limonkowa kierownica z ikony na tle `#0A0B0E` i nazwa w Instrument Serif.
 
 ## 5. Prywatność
 

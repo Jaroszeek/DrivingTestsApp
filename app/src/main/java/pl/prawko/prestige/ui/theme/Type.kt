@@ -4,62 +4,68 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.GoogleFont
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import pl.prawko.prestige.R
-import androidx.compose.ui.text.googlefonts.Font as GoogleFontFont
 
-private val provider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs,
+// Osobne pliki dla każdej grubości: oś wagi w czcionkach zmiennych potrafi się nie zastosować na telefonie.
+private val Geist = FontFamily(
+    Font(R.font.geist_regular, FontWeight.Normal),
+    Font(R.font.geist_medium, FontWeight.Medium),
+    Font(R.font.geist_semibold, FontWeight.SemiBold),
+    Font(R.font.geist_bold, FontWeight.Bold),
 )
 
-/** Najpierw czcionka z Google Fonts, a gdy jej nie ma (np. brak Usług Google), plik z res/font. */
-private fun family(name: String, localRes: Int, weights: List<FontWeight>) = FontFamily(
-    weights.flatMap { w ->
-        listOf(
-            GoogleFontFont(GoogleFont(name), provider, w),
-            Font(localRes, w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight))),
-        )
-    },
+private val InstrumentSerif = FontFamily(Font(R.font.instrument_serif_regular, FontWeight.Normal))
+
+// "tnum": cyfry stałej szerokości, więc liczniki czasu i punktów nie skaczą.
+private fun geist(weight: FontWeight, size: Int, line: Int, spacing: Float = 0f) = TextStyle(
+    fontFamily = Geist,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = spacing.em,
+    fontFeatureSettings = "tnum",
 )
 
-val Cormorant = family(
-    "Cormorant Garamond",
-    R.font.cormorant_garamond,
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
+// Szeryfowy krój tylko do dużych tytułów ekranów; nigdy do liczb.
+private fun serif(size: Int, line: Int) = TextStyle(
+    fontFamily = InstrumentSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = (-0.01f).em,
 )
 
-val Manrope = family(
-    "Manrope",
-    R.font.manrope,
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
-)
+object AppType {
+    val display = serif(44, 48)
+    val displaySmall = serif(32, 36)
+    val headline = geist(FontWeight.SemiBold, 24, 30, -0.01f)
+    val title = geist(FontWeight.SemiBold, 18, 24)
+    val body = geist(FontWeight.Normal, 16, 22)
+    val bodySmall = geist(FontWeight.Normal, 14, 20)
+    val label = geist(FontWeight.Medium, 14, 18)
+    val labelSmall = geist(FontWeight.Medium, 12, 16, 0.01f)
+    val numberXL = geist(FontWeight.SemiBold, 64, 68, -0.03f)
+    val numberL = geist(FontWeight.SemiBold, 40, 44, -0.02f)
+    val numberM = geist(FontWeight.Medium, 24, 28, -0.01f)
+}
 
-// "lnum": cyfry równej wysokości. Domyślne cyfry Cormorant są nautyczne, „1” wygląda jak „I”, a „0” jak „o”.
-private fun serif(size: Int, weight: FontWeight = FontWeight.SemiBold, line: Int = size + 6) =
-    TextStyle(fontFamily = Cormorant, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, fontFeatureSettings = "lnum")
-
-private fun sans(size: Int, weight: FontWeight = FontWeight.Normal, line: Int = size + 8, spacing: Double = 0.0) =
-    TextStyle(fontFamily = Manrope, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.sp)
-
-val PrestigeTypography = Typography(
-    displayLarge = serif(64, line = 68),
-    displayMedium = serif(48, line = 54),
-    displaySmall = serif(38, line = 44),
-    headlineLarge = serif(32),
-    headlineMedium = serif(28),
-    headlineSmall = serif(24),
-    titleLarge = sans(20, FontWeight.SemiBold),
-    titleMedium = sans(16, FontWeight.SemiBold),
-    titleSmall = sans(14, FontWeight.SemiBold),
-    bodyLarge = sans(17, line = 26),
-    bodyMedium = sans(15, line = 22),
-    bodySmall = sans(13, line = 18),
-    labelLarge = sans(15, FontWeight.SemiBold, spacing = 0.4),
-    labelMedium = sans(13, FontWeight.Medium, spacing = 0.4),
-    labelSmall = sans(11, FontWeight.Medium, spacing = 0.8),
+internal val MaterialTypography = Typography(
+    displayLarge = AppType.display,
+    displayMedium = AppType.displaySmall,
+    displaySmall = AppType.displaySmall,
+    headlineLarge = AppType.headline,
+    headlineMedium = AppType.headline,
+    headlineSmall = AppType.title,
+    titleLarge = AppType.title,
+    titleMedium = AppType.label,
+    titleSmall = AppType.label,
+    bodyLarge = AppType.body,
+    bodyMedium = AppType.bodySmall,
+    bodySmall = AppType.bodySmall,
+    labelLarge = AppType.label,
+    labelMedium = AppType.labelSmall,
+    labelSmall = AppType.labelSmall,
 )

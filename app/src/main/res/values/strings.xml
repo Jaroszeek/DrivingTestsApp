@@ -8,7 +8,9 @@
     <string name="cancel">Anuluj</string>
     <string name="confirm">Potwierdź</string>
     <string name="retry">Ponów</string>
+    <string name="start">Start</string>
     <string name="points_short">%1$d\u00A0pkt</string>
+    <string name="points_max">z %1$d\u00A0pkt</string>
     <string name="points_of">%1$d z %2$d\u00A0pkt</string>
     <string name="type_basic">Podstawowe</string>
     <string name="type_specialist">Specjalistyczne</string>
@@ -16,6 +18,12 @@
     <string name="answer_no">NIE</string>
     <string name="km_value">%1$d\u00A0km</string>
     <string name="km_unit">km</string>
+    <plurals name="questions">
+        <item quantity="one">%1$d\u00A0pytanie</item>
+        <item quantity="few">%1$d\u00A0pytania</item>
+        <item quantity="many">%1$d\u00A0pytań</item>
+        <item quantity="other">%1$d\u00A0pytania</item>
+    </plurals>
     <string name="percent_value">%1$d%%</string>
     <string name="go_home">Ekran główny</string>
 
@@ -30,18 +38,22 @@
     <string name="debug_use_sample">Użyj danych testowych</string>
 
     <!-- Ekran główny -->
-    <string name="home_greeting">Witaj za kierownicą</string>
+    <string name="home_greeting_day">Dzień dobry</string>
+    <string name="home_greeting_evening">Dobry wieczór</string>
     <string name="home_subtitle">Kategoria %1$s</string>
     <string name="home_exam_title">Egzamin</string>
-    <string name="home_exam_subtitle">Pełny egzamin państwowy albo trening jednej części</string>
+    <string name="home_exam_meta">%1$s · %2$d\u00A0min · zdajesz od %3$d\u00A0pkt</string>
+    <string name="home_exam_other">Inny wariant</string>
     <string name="home_route_title">Nieskończona trasa</string>
+    <string name="home_route_record">Twój rekord jednej trasy. Każda dobra odpowiedź to kolejny kilometr.</string>
     <string name="home_route_subtitle">Pytania bez końca. Każda dobra odpowiedź to kolejny kilometr.</string>
     <string name="home_stats_title">Twoje wyniki</string>
     <string name="home_stats_empty">Rozwiąż pierwszy egzamin, a tutaj pojawią się Twoje statystyki.</string>
     <string name="stat_exams">Egzaminy</string>
+    <string name="stat_record">Rekord</string>
     <string name="stat_passed">Zdane</string>
     <string name="stat_last">Ostatni wynik</string>
-    <string name="stat_route_record">Rekord trasy</string>
+    <string name="update_title">Nowa wersja</string>
     <string name="update_banner">Dostępna jest nowa wersja aplikacji. Zaktualizuj ją w Sklepie Play, aby korzystać z najnowszej bazy pytań.</string>
     <string name="settings">Ustawienia</string>
 
@@ -50,7 +62,8 @@
     <string name="variant_full">Pełny egzamin</string>
     <string name="variant_basic">Tylko podstawowe</string>
     <string name="variant_spec">Tylko specjalistyczne</string>
-    <string name="variant_details">%1$d\u00A0pytań · maks. %2$d\u00A0pkt · zdajesz od %3$d\u00A0pkt · %4$d\u00A0min</string>
+    <string name="variant_details">%1$s · maks. %2$d\u00A0pkt · zdajesz od %3$d\u00A0pkt · %4$d\u00A0min</string>
+    <string name="variant_official">Jak na egzaminie państwowym</string>
     <string name="exam_setup_hint">Warianty z samymi pytaniami podstawowymi albo specjalistycznymi to tryb treningowy. Na egzaminie państwowym ich nie ma.</string>
     <string name="exam_empty_pool">W bazie nie ma pytań dla wybranej kategorii.</string>
 
@@ -80,8 +93,9 @@
     <string name="media_description">Materiał do pytania</string>
 
     <!-- Wynik -->
-    <string name="result_passed">ZDANY</string>
-    <string name="result_failed">NIEZDANY</string>
+    <string name="result_passed">Zdany</string>
+    <string name="result_failed">Niezdany</string>
+    <string name="result_subtitle">%1$s · kategoria %2$s</string>
     <string name="result_points">Punkty</string>
     <string name="result_time">Czas</string>
     <string name="result_errors">Błędy</string>
@@ -101,8 +115,7 @@
 
     <!-- Trasa -->
     <string name="route_setup_title">Nieskończona trasa</string>
-    <string name="route_pool_count">%1$d pytań w puli</string>
-    <string name="route_record">Rekord: %1$d\u00A0km</string>
+    <string name="route_pool_count">%1$s w puli</string>
     <string name="route_lap_left">Na tym okrążeniu zostało %1$d z %2$d pytań</string>
     <string name="route_timer">Licznik czasu</string>
     <string name="route_timer_hint">Te same czasy co na egzaminie</string>
@@ -132,10 +145,10 @@
     <string name="settings_offline_size">Około %1$d MB</string>
     <string name="settings_offline_progress">Pobrano %1$d z %2$d</string>
     <string name="settings_offline_done">Materiały pobrane</string>
+    <string name="settings_clear">Wyczyść</string>
     <string name="settings_download">Pobierz</string>
     <string name="settings_clear_cache">Wyczyść pamięć podręczną</string>
     <string name="settings_cache_size">Zajęte: %1$s</string>
-    <string name="settings_clear">Wyczyść</string>
     <string name="settings_vibration">Wibracje</string>
     <string name="settings_vibration_hint">Przy zatwierdzeniu odpowiedzi</string>
     <string name="settings_auto_advance">Automatyczne przejście w trasie</string>

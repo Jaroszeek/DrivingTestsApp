@@ -2,25 +2,17 @@ package pl.prawko.prestige.ui.settings
 
 import android.content.Context
 import android.text.format.Formatter
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,9 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,19 +51,21 @@ import pl.prawko.prestige.domain.model.DataInfo
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
 import pl.prawko.prestige.domain.repository.StatsRepository
-import pl.prawko.prestige.ui.components.ConfirmDialog
-import pl.prawko.prestige.ui.components.GoldCard
-import pl.prawko.prestige.ui.components.ScreenHeader
-import pl.prawko.prestige.ui.components.SectionLabel
-import pl.prawko.prestige.ui.route.goldSwitch
-import pl.prawko.prestige.ui.theme.Gap
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.GoldLight
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.SurfaceHigh
-import pl.prawko.prestige.ui.theme.TextPrimary
-import pl.prawko.prestige.ui.theme.TextSecondary
-import pl.prawko.prestige.ui.theme.Wrong
+import pl.prawko.prestige.ui.components.ButtonRow
+import pl.prawko.prestige.ui.components.CardHeader
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassButtonStyle
+import pl.prawko.prestige.ui.components.GlassCard
+import pl.prawko.prestige.ui.components.GlassChip
+import pl.prawko.prestige.ui.components.GlassDialog
+import pl.prawko.prestige.ui.components.GlassSwitchRow
+import pl.prawko.prestige.ui.components.ScreenColumn
+import pl.prawko.prestige.ui.components.TopBar
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Shapes
+import pl.prawko.prestige.ui.theme.Sizes
+import pl.prawko.prestige.ui.theme.Spacing
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -189,7 +183,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
     )
 
     pendingCategory?.let { cat ->
-        ConfirmDialog(
+        GlassDialog(
             title = stringResource(R.string.settings_category_title, cat),
             text = stringResource(R.string.settings_category_text, state.settings.category),
             confirm = stringResource(R.string.confirm),
@@ -199,18 +193,18 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
         )
     }
     if (confirmReset) {
-        ConfirmDialog(
+        GlassDialog(
             title = stringResource(R.string.settings_reset_title),
             text = stringResource(R.string.settings_reset_text),
             confirm = stringResource(R.string.settings_reset_confirm),
             dismiss = stringResource(R.string.cancel),
             onConfirm = { vm.resetStats(); confirmReset = false },
             onDismiss = { confirmReset = false },
+            destructive = true,
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsContent(
     state: SettingsUiState,
@@ -226,131 +220,105 @@ fun SettingsContent(
     onDebugLocal: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Gap),
-    ) {
-        ScreenHeader(stringResource(R.string.settings), onBack)
+    ScreenColumn {
+        TopBar(stringResource(R.string.settings), onBack)
 
-        SectionLabel(stringResource(R.string.settings_category))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (cat in state.categories) {
-                FilterChip(
-                    selected = cat == state.settings.category,
-                    onClick = { onCategory(cat) },
-                    label = { Text(cat, style = MaterialTheme.typography.titleMedium) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = SurfaceHigh,
-                        selectedContainerColor = Gold,
-                        selectedLabelColor = pl.prawko.prestige.ui.theme.Background,
-                        labelColor = TextPrimary,
-                    ),
-                )
+        GlassCard(Modifier.fillMaxWidth()) {
+            CardHeader(R.drawable.ic_exam, stringResource(R.string.settings_category))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                for (cat in state.categories) GlassChip(cat, cat == state.settings.category, { onCategory(cat) })
             }
         }
 
-        GoldCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_offline), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-            Text(stringResource(R.string.settings_offline_size, state.info.offlinePackSizeMb), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        GlassCard(Modifier.fillMaxWidth()) {
+            CardHeader(R.drawable.ic_sync, stringResource(R.string.settings_offline))
+            Hint(stringResource(R.string.settings_offline_size, state.info.offlinePackSizeMb))
             val off = state.offline
             if (off != null && off.running) {
-                LinearProgressIndicator(
-                    progress = { if (off.total == 0) 0f else off.done / off.total.toFloat() },
-                    color = Gold,
-                    trackColor = SurfaceHigh,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.settings_offline_progress, off.done, off.total),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onCancelDownload) { Text(stringResource(R.string.cancel), color = Gold) }
-                }
+                ProgressBar(if (off.total == 0) 0f else off.done / off.total.toFloat())
+                Hint(stringResource(R.string.settings_offline_progress, off.done, off.total))
+                ButtonRow { GlassButton(stringResource(R.string.cancel), onCancelDownload, style = GlassButtonStyle.Secondary) }
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (off != null && off.total > 0 && off.done == off.total) {
-                        Text(stringResource(R.string.settings_offline_done), style = MaterialTheme.typography.bodySmall, color = GoldLight, modifier = Modifier.weight(1f))
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
-                    TextButton(onClick = onDownload) { Text(stringResource(R.string.settings_download), color = Gold) }
+                if (off != null && off.total > 0 && off.done == off.total) {
+                    Text(stringResource(R.string.settings_offline_done), color = Palette.Success, style = AppType.bodySmall)
                 }
+                ButtonRow { GlassButton(stringResource(R.string.settings_download), onDownload, style = GlassButtonStyle.Secondary) }
             }
-        }
-
-        GoldCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Pamięć podręczna: ile zajmuje i przycisk do wyczyszczenia.
+            Row(Modifier.padding(top = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_clear_cache), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                    Text(
-                        stringResource(R.string.settings_cache_size, Formatter.formatShortFileSize(context, state.cacheBytes)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
-                    )
+                    Text(stringResource(R.string.settings_clear_cache), style = AppType.label)
+                    Hint(stringResource(R.string.settings_cache_size, Formatter.formatShortFileSize(context, state.cacheBytes)))
                 }
-                TextButton(onClick = onClearCache) { Text(stringResource(R.string.settings_clear), color = Gold) }
+                GlassButton(stringResource(R.string.settings_clear), onClearCache, style = GlassButtonStyle.Ghost)
             }
         }
 
-        GoldCard(Modifier.fillMaxWidth()) {
-            SwitchRow(stringResource(R.string.settings_vibration), stringResource(R.string.settings_vibration_hint), state.settings.vibration, onVibration)
-            SwitchRow(stringResource(R.string.settings_auto_advance), stringResource(R.string.settings_auto_advance_hint), state.settings.autoAdvance, onAutoAdvance)
+        GlassCard(Modifier.fillMaxWidth()) {
+            GlassSwitchRow(stringResource(R.string.settings_vibration), state.settings.vibration, onVibration, text = stringResource(R.string.settings_vibration_hint))
+            GlassSwitchRow(
+                stringResource(R.string.settings_auto_advance),
+                state.settings.autoAdvance,
+                onAutoAdvance,
+                text = stringResource(R.string.settings_auto_advance_hint),
+            )
             if (BuildConfig.DEBUG) {
-                SwitchRow(stringResource(R.string.settings_debug_local), null, state.settings.debugLocalData, onDebugLocal)
+                GlassSwitchRow(stringResource(R.string.settings_debug_local), state.settings.debugLocalData, onDebugLocal)
             }
         }
 
-        GoldCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_data), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-            Text(stringResource(R.string.settings_data_version, state.info.dataVersion), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+        GlassCard(Modifier.fillMaxWidth()) {
+            CardHeader(R.drawable.ic_check, stringResource(R.string.settings_data))
+            Hint(stringResource(R.string.settings_data_version, state.info.dataVersion))
             val last = if (state.info.lastSyncAt == 0L) stringResource(R.string.settings_never)
             else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.forLanguageTag("pl")).format(Date(state.info.lastSyncAt))
-            Text(stringResource(R.string.settings_last_sync, last), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val status = when (state.sync) {
-                    SyncStatus.Running -> R.string.settings_sync_running
-                    SyncStatus.Ok -> R.string.settings_sync_ok
-                    SyncStatus.Offline -> R.string.settings_sync_offline
-                    SyncStatus.Error -> R.string.settings_sync_error
-                    null -> null
-                }
+            Hint(stringResource(R.string.settings_last_sync, last))
+            val status = when (state.sync) {
+                SyncStatus.Running -> R.string.settings_sync_running
+                SyncStatus.Ok -> R.string.settings_sync_ok
+                SyncStatus.Offline -> R.string.settings_sync_offline
+                SyncStatus.Error -> R.string.settings_sync_error
+                null -> null
+            }
+            if (status != null) {
                 Text(
-                    status?.let { stringResource(it) }.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (state.sync == SyncStatus.Error || state.sync == SyncStatus.Offline) Wrong else GoldLight,
-                    modifier = Modifier.weight(1f),
+                    stringResource(status),
+                    color = if (state.sync == SyncStatus.Error || state.sync == SyncStatus.Offline) Palette.Danger else Palette.Success,
+                    style = AppType.bodySmall,
                 )
-                TextButton(onClick = onSync, enabled = state.sync != SyncStatus.Running) {
-                    Text(stringResource(R.string.settings_sync_now), color = Gold)
-                }
+            }
+            ButtonRow {
+                GlassButton(
+                    stringResource(R.string.settings_sync_now),
+                    onSync,
+                    style = GlassButtonStyle.Secondary,
+                    icon = R.drawable.ic_sync,
+                    enabled = state.sync != SyncStatus.Running,
+                )
             }
         }
 
-        GoldCard(Modifier.fillMaxWidth(), onClick = onReset) {
-            Text(stringResource(R.string.settings_reset), style = MaterialTheme.typography.titleMedium, color = Wrong)
-        }
+        GlassButton(stringResource(R.string.settings_reset), onReset, Modifier.fillMaxWidth(), GlassButtonStyle.Danger)
 
         // Źródło pytań: wymóg licencji gov.pl (uznanie autorstwa) i zasad Sklepu Play.
         Text(
             stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME) + "\n" +
                 stringResource(R.string.settings_source),
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary,
-            modifier = Modifier.padding(4.dp, 4.dp, 4.dp, 24.dp),
+            Modifier.padding(horizontal = Spacing.xs),
+            color = Palette.TextTertiary,
+            style = AppType.labelSmall,
         )
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-            if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-        }
-        Switch(checked = checked, onCheckedChange = onChange, colors = goldSwitch())
+private fun Hint(text: String) {
+    Text(text, color = Palette.TextSecondary, style = AppType.bodySmall)
+}
+
+@Composable
+private fun ProgressBar(progress: Float) {
+    Box(Modifier.fillMaxWidth().padding(vertical = Spacing.xs).height(Sizes.TimerBar).clip(Shapes.Pill).background(Palette.SurfaceRaised)) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(Shapes.Pill).background(Palette.Accent))
     }
 }

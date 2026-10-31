@@ -17,9 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +32,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -43,23 +41,23 @@ import pl.prawko.prestige.domain.engine.TimerPhase
 import pl.prawko.prestige.domain.model.Question
 import pl.prawko.prestige.domain.model.QuestionType
 import pl.prawko.prestige.ui.components.AnswerState
-import pl.prawko.prestige.ui.components.ConfirmDialog
+import pl.prawko.prestige.ui.components.BadgeTone
 import pl.prawko.prestige.ui.components.EmptyText
+import pl.prawko.prestige.ui.components.GlassBadge
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassButtonStyle
+import pl.prawko.prestige.ui.components.GlassDialog
+import pl.prawko.prestige.ui.components.GlassIconButton
 import pl.prawko.prestige.ui.components.KeepScreenOn
 import pl.prawko.prestige.ui.components.MediaView
 import pl.prawko.prestige.ui.components.PrefetchEffect
-import pl.prawko.prestige.ui.components.PrimaryButton
 import pl.prawko.prestige.ui.components.QuestionBody
-import pl.prawko.prestige.ui.components.SecondaryButton
 import pl.prawko.prestige.ui.components.TimerBar
 import pl.prawko.prestige.ui.components.formatTime
-import pl.prawko.prestige.ui.theme.Gap
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.GoldLight
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.TextPrimary
-import pl.prawko.prestige.ui.theme.TextSecondary
-import pl.prawko.prestige.ui.theme.Wrong
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Sizes
+import pl.prawko.prestige.ui.theme.Spacing
 
 @Composable
 fun ExamScreen(onFinished: (Long) -> Unit, onExit: () -> Unit, vm: ExamViewModel = hiltViewModel()) {
@@ -85,17 +83,18 @@ fun ExamScreen(onFinished: (Long) -> Unit, onExit: () -> Unit, vm: ExamViewModel
     )
 
     if (confirmLeave) {
-        ConfirmDialog(
+        GlassDialog(
             title = stringResource(R.string.exam_leave_title),
             text = stringResource(R.string.exam_leave_text),
             confirm = stringResource(R.string.exam_leave_confirm),
             dismiss = stringResource(R.string.exam_leave_cancel),
             onConfirm = { confirmLeave = false; vm.onAbort() },
             onDismiss = { confirmLeave = false },
+            destructive = true,
         )
     }
     if (state.askContinue && !confirmLeave) {
-        ConfirmDialog(
+        GlassDialog(
             title = stringResource(R.string.exam_continue_title),
             text = stringResource(R.string.exam_continue_text),
             confirm = stringResource(R.string.exam_continue),
@@ -119,27 +118,15 @@ fun ExamContent(
     onMediaSkipped: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = ScreenPadding)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            IconButton(onClick = onClose) {
-                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = TextSecondary)
-            }
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = Spacing.xl, vertical = Spacing.s)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            GlassIconButton(R.drawable.ic_close, stringResource(R.string.close), onClose, style = GlassButtonStyle.Secondary)
             if (state.question != null) {
-                Text(
-                    stringResource(R.string.question_counter, state.index + 1, state.total),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = GoldLight,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                if (state.question != null) {
-                    Text(
-                        formatTime(state.totalRemainingMs),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = if (state.totalRemainingMs < 60_000) Wrong else TextPrimary,
-                    )
-                }
+                Text(stringResource(R.string.question_counter, state.index + 1, state.total), Modifier.weight(1f), style = AppType.numberM)
+                // Czas całego egzaminu; w ostatniej minucie na czerwono.
+                val color = if (state.totalRemainingMs < 60_000) Palette.Danger else Palette.TextPrimary
+                Icon(painterResource(R.drawable.ic_timer), null, Modifier.size(Sizes.IconSmall), tint = color)
+                Text(formatTime(state.totalRemainingMs), color = color, style = AppType.title)
             }
         }
         val q = state.question
@@ -147,13 +134,10 @@ fun ExamContent(
             if (state.emptyPool) EmptyText(stringResource(R.string.exam_empty_pool))
             return@Column
         }
-        Text(
-            "${stringResource(if (q.type == QuestionType.BASIC) R.string.type_basic else R.string.type_specialist)} · " +
-                stringResource(R.string.points_short, q.points),
-            style = MaterialTheme.typography.labelMedium,
-            color = Gold,
-            modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
-        )
+        Row(Modifier.padding(vertical = Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            GlassBadge(stringResource(if (q.type == QuestionType.BASIC) R.string.type_basic else R.string.type_specialist))
+            GlassBadge(stringResource(R.string.points_short, q.points), tone = BadgeTone.Accent)
+        }
         PhaseBar(state.phase, state.mediaReady)
 
         AnimatedContent(
@@ -163,7 +147,7 @@ fun ExamContent(
                     (slideOutHorizontally(tween(300)) { -it / 3 } + fadeOut(tween(300)))
             },
             contentKey = { it.id },
-            modifier = Modifier.weight(1f).padding(top = Gap),
+            modifier = Modifier.weight(1f).padding(top = Spacing.l),
             label = "question",
         ) { question ->
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -177,15 +161,18 @@ fun ExamContent(
             }
         }
 
-        Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (state.phase is TimerPhase.Reading) SecondaryButton(stringResource(R.string.ready), onReady)
+        Column(Modifier.padding(top = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (state.phase is TimerPhase.Reading) {
+                GlassButton(stringResource(R.string.ready), onReady, Modifier.fillMaxWidth(), GlassButtonStyle.Secondary)
+            }
             val last = state.index == state.total - 1
-            PrimaryButton(
+            GlassButton(
                 text = stringResource(if (last) R.string.finish_exam else R.string.next_question),
                 onClick = {
                     if (state.vibration) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     onNext()
                 },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
@@ -234,8 +221,8 @@ fun PhaseBar(phase: TimerPhase, mediaReady: Boolean) {
     }
     Text(
         label,
-        style = MaterialTheme.typography.labelMedium,
-        color = if (danger) Wrong else TextSecondary,
-        modifier = Modifier.padding(top = 6.dp),
+        Modifier.padding(top = Spacing.s),
+        color = if (danger) Palette.Danger else Palette.TextSecondary,
+        style = AppType.labelSmall,
     )
 }

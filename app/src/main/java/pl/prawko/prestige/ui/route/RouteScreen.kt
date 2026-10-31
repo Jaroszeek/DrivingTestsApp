@@ -23,10 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,7 +39,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.prawko.prestige.R
@@ -48,22 +48,22 @@ import pl.prawko.prestige.domain.model.Question
 import pl.prawko.prestige.domain.model.QuestionType
 import pl.prawko.prestige.ui.Screen
 import pl.prawko.prestige.ui.components.AnswerState
-import pl.prawko.prestige.ui.components.ConfirmDialog
 import pl.prawko.prestige.ui.components.EmptyText
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassButtonStyle
+import pl.prawko.prestige.ui.components.GlassDialog
+import pl.prawko.prestige.ui.components.GlassIconButton
 import pl.prawko.prestige.ui.components.KeepScreenOn
 import pl.prawko.prestige.ui.components.MediaView
 import pl.prawko.prestige.ui.components.PrefetchEffect
-import pl.prawko.prestige.ui.components.PrimaryButton
 import pl.prawko.prestige.ui.components.QuestionBody
 import pl.prawko.prestige.ui.exam.PhaseBar
-import pl.prawko.prestige.ui.theme.Correct
-import pl.prawko.prestige.ui.theme.Gap
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.GoldLight
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.SurfaceHigh
-import pl.prawko.prestige.ui.theme.TextSecondary
-import pl.prawko.prestige.ui.theme.Wrong
+import pl.prawko.prestige.ui.theme.Alphas
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Shapes
+import pl.prawko.prestige.ui.theme.Sizes
+import pl.prawko.prestige.ui.theme.Spacing
 
 @Composable
 fun RouteScreen(onEnd: (Screen.RouteSummary) -> Unit, vm: RouteViewModel = hiltViewModel()) {
@@ -77,7 +77,7 @@ fun RouteScreen(onEnd: (Screen.RouteSummary) -> Unit, vm: RouteViewModel = hiltV
     RouteContent(state, end, vm::onAnswer, vm::onNext, vm::onReadyPressed, vm::onMediaReady, vm::onVideoEnded, vm::onMediaSkipped)
 
     if (confirmEnd) {
-        ConfirmDialog(
+        GlassDialog(
             title = stringResource(R.string.route_end_title),
             text = stringResource(R.string.route_end_text),
             confirm = stringResource(R.string.route_end_confirm),
@@ -100,29 +100,20 @@ fun RouteContent(
     onMediaSkipped: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = ScreenPadding)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = Spacing.xl, vertical = Spacing.s)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            GlassIconButton(R.drawable.ic_close, stringResource(R.string.route_end), onEnd, style = GlassButtonStyle.Secondary)
             KmCounter(state.session.km, state.answeredCorrectly, Modifier.weight(1f))
             Streak(state.session.streak)
-            IconButton(onClick = onEnd) {
-                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.route_end), tint = TextSecondary)
-            }
         }
-        // Postęp bieżącego okrążenia worka.
-        LinearProgressIndicator(
-            progress = { if (state.lapSize == 0) 0f else state.lapDone / state.lapSize.toFloat() },
-            color = Gold.copy(alpha = 0.6f),
-            trackColor = SurfaceHigh,
-            drawStopIndicator = {},
-            modifier = Modifier.fillMaxWidth().height(2.dp).padding(bottom = 0.dp),
-        )
+        LapBar(if (state.lapSize == 0) 0f else state.lapDone / state.lapSize.toFloat(), Modifier.padding(top = Spacing.m))
         val q = state.question
         if (q == null) {
             if (state.emptyPool) EmptyText(stringResource(R.string.exam_empty_pool))
             return@Column
         }
         if (state.timerOn) {
-            Box(Modifier.padding(top = 12.dp)) { Column { PhaseBar(state.phase, state.mediaReady) } }
+            Column(Modifier.padding(top = Spacing.m)) { PhaseBar(state.phase, state.mediaReady) }
         }
         AnimatedContent(
             targetState = q,
@@ -131,7 +122,7 @@ fun RouteContent(
                 (slideInHorizontally(tween(300)) { it / 3 } + fadeIn(tween(300))) togetherWith
                     (slideOutHorizontally(tween(300)) { -it / 3 } + fadeOut(tween(300)))
             },
-            modifier = Modifier.weight(1f).padding(top = Gap),
+            modifier = Modifier.weight(1f).padding(top = Spacing.l),
             label = "routeQuestion",
         ) { question ->
             val current = question.id == q.id
@@ -148,18 +139,28 @@ fun RouteContent(
                 )
             }
         }
-        Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        // Stała wysokość, żeby pytanie nie skakało, gdy pojawia się werdykt.
+        Box(Modifier.fillMaxWidth().heightIn(min = Sizes.ButtonHeight).padding(top = Spacing.m), contentAlignment = Alignment.Center) {
             if (state.answer != null) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     Text(
                         stringResource(if (state.answeredCorrectly) R.string.route_correct else R.string.route_wrong),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (state.answeredCorrectly) Correct else Wrong,
+                        Modifier.weight(1f),
+                        color = if (state.answeredCorrectly) Palette.Success else Palette.Danger,
+                        style = AppType.title,
                     )
-                    PrimaryButton(stringResource(R.string.route_next), onNext)
+                    GlassButton(stringResource(R.string.route_next), onNext)
                 }
             }
         }
+    }
+}
+
+/** Cienki pasek postępu bieżącego okrążenia worka. */
+@Composable
+private fun LapBar(progress: Float, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(Sizes.Hairline * 2).clip(Shapes.Pill).background(Palette.SurfaceRaised)) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().background(Palette.Accent.copy(alpha = 0.6f)))
     }
 }
 
@@ -201,7 +202,7 @@ private fun RouteMedia(
 /** Animowany licznik kilometrów. */
 @Composable
 private fun KmCounter(km: Int, plusOne: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.Bottom) {
+    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         AnimatedContent(
             targetState = km,
             transitionSpec = {
@@ -210,14 +211,9 @@ private fun KmCounter(km: Int, plusOne: Boolean, modifier: Modifier = Modifier) 
             },
             label = "km",
         ) { value ->
-            Text(value.toString(), style = MaterialTheme.typography.displayMedium, color = GoldLight)
+            Text(value.toString(), color = Palette.Accent, style = AppType.numberL)
         }
-        Text(
-            stringResource(R.string.km_unit),
-            style = MaterialTheme.typography.headlineSmall,
-            color = Gold,
-            modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
-        )
+        Text(stringResource(R.string.km_unit), Modifier.padding(bottom = Spacing.xs), style = AppType.title)
         PlusKm(plusOne)
     }
 }
@@ -232,22 +228,26 @@ private fun PlusKm(visible: Boolean) {
     ) {
         Text(
             stringResource(R.string.route_plus_km),
-            style = MaterialTheme.typography.titleMedium,
-            color = Correct,
-            modifier = Modifier.padding(start = 12.dp, bottom = 10.dp),
+            Modifier.padding(start = Spacing.s, bottom = Spacing.xs),
+            color = Palette.Success,
+            style = AppType.label,
         )
     }
 }
 
+/** Seria dobrych odpowiedzi; od 10 z płomieniem i w kolorze akcentu. */
 @Composable
 private fun Streak(streak: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 4.dp)) {
-        if (streak >= 10) Icon(painterResource(R.drawable.ic_flame), null, tint = Gold, modifier = Modifier.size(20.dp))
-        Text(
-            stringResource(R.string.route_streak, streak),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (streak >= 10) GoldLight else TextSecondary,
-            modifier = Modifier.padding(start = 4.dp),
-        )
+    val hot = streak >= 10
+    Row(
+        Modifier
+            .clip(Shapes.Pill)
+            .background(if (hot) Palette.Accent.copy(alpha = Alphas.ACCENT_WASH) else Palette.SurfaceRaised)
+            .padding(horizontal = Spacing.m, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        if (hot) Icon(painterResource(R.drawable.ic_local_fire_department), null, Modifier.size(Sizes.IconSmall - Spacing.xs), tint = Palette.Accent)
+        Text(stringResource(R.string.route_streak, streak), color = if (hot) Palette.Accent else Palette.TextSecondary, style = AppType.label)
     }
 }

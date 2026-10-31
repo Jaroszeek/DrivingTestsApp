@@ -53,8 +53,8 @@ pl.prawko.prestige
 │   ├── engine        # ExamGenerator, ScoreCalculator, ShuffleBag
 │   └── repository    # interfejsy repozytoriów
 ├── ui
-│   ├── theme         # Color.kt, Type.kt, Shape.kt, Theme.kt
-│   ├── components    # GoldCard, AnswerCard, TimerBar, ScoreRing, MediaView, PrimaryButton
+│   ├── theme         # Theme.kt (Palette), Type.kt (AppType), Tokens.kt
+│   ├── components    # Glass.kt (design system), AnswerCard, TimerBar, ResultRing, MediaView
 │   ├── home
 │   ├── exam          # wybór wariantu, ekran pytania, ekran wyniku, przegląd
 │   ├── route         # wybór puli, ekran trasy, podsumowanie
@@ -165,40 +165,46 @@ Motyw drogi: poprawna odpowiedź = +1 km, licznik serii, zła odpowiedź zeruje 
 
 Sesja trwa, dopóki użytkownik jej nie zakończy. Podsumowanie: kilometry, skuteczność w procentach, najdłuższa seria w sesji, rekord wszechczasów. Rekordy osobno dla każdej puli.
 
-## Wygląd: nowoczesny, bogaty, luxury
+## Wygląd: „liquid glass” jak w GymTrackerze
 
-Wyłącznie ciemny motyw. `dynamicColor = false` zawsze, stała paleta marki.
+Styl przeniesiony z repozytorium właściciela `Jaroszeek/GymTrackerv2` (design system „liquid glass”, paleta Volt). Przy zmianach wyglądu wzoruj się na nim, a nie na ogólnych szablonach Material.
+
+Wyłącznie ciemny motyw. `dynamicColor = false` zawsze, stała paleta. Kolory tylko z `Palette` w `ui/theme/Theme.kt`, w ekranach nie ma `Color(0x…)`.
 
 | Token | Kolor | Użycie |
 |---|---|---|
-| `Background` | `#0B0B0D` | tło ekranów |
-| `Surface` | `#16161A` | karty |
-| `SurfaceHigh` | `#1E1E23` | karty podniesione, początek gradientu |
-| `Gold` | `#C9A86A` | akcent, aktywne elementy, pasek czasu |
-| `GoldLight` | `#E6CF9E` | podświetlenia, duże liczby |
-| `TextPrimary` | `#F2EFE9` | tekst główny |
-| `TextSecondary` | `#9A968F` | tekst drugorzędny |
-| `Correct` | `#4CAF84` | poprawna odpowiedź |
-| `Wrong` | `#C2554D` | błędna odpowiedź, ostatnie 5 s czasu |
+| `Background` | `#0A0B0E` | tło pod zorzą |
+| `Surface` | `#14161B` | karty (matowe, nieprzezroczyste) |
+| `SurfaceRaised` | `#1D2027` | przyciski drugorzędne, chipy, okna dialogowe, tory pasków |
+| `TextPrimary` / `TextSecondary` / `TextTertiary` | `#F2F4F7` / `#A8AEBA` / `#858C99` | tekst |
+| `Accent` | `#C6F135` | limonka: przycisk główny, wybór, pasek czasu, duże liczby |
+| `OnAccent` | `#0A0B0E` | tekst na limonce |
+| `Success` | `#4ADE80` | poprawna odpowiedź |
+| `Danger` | `#FF7A7A` | błędna odpowiedź, ostatnie 5 s czasu, akcje niszczące |
+| `Aurora` | `#C6F135`, `#3DDC97`, `#7BD3F7` z alfą 0,20 | plamy zorzy w tle |
 
-Typografia: **Cormorant Garamond** (nagłówki, wynik, liczniki, duże liczby) i **Manrope** (treść, przyciski, etykiety). Czcionki przez `androidx.compose.ui:ui-text-google-fonts` z dołączonymi plikami w `res/font` jako fallback.
+Typografia (`AppType` w `Type.kt`): **Geist** (statyczne grubości, cyfry tabelaryczne `tnum`) do wszystkiego, **Instrument Serif** tylko do dużych tytułów ekranów (powitanie, Zdany/Niezdany, Koniec trasy), nigdy do liczb. Pliki czcionek w `res/font`, licencje OFL w `assets/licenses`. Bez Google Fonts.
 
-Kształty i przestrzeń: karty z zaokrągleniem 24 dp, przyciski 16 dp, marginesy ekranu 20 do 24 dp, odstępy między elementami 12 do 16 dp. Karta luksusowa (`GoldCard`): gradient pionowy `SurfaceHigh` → `Surface`, krawędź 1 dp w kolorze `Gold` z alfą 0,25.
+Tokeny w `Tokens.kt`: odstępy co 4 dp (`Spacing`), kształty (`Shapes`: pigułka, 14, 20, karta 28 dp), rozmiary (`Sizes`), sprężyny (`Motion`). Margines ekranu 20 dp, odstęp między kartami 16 dp.
 
-Komponenty:
+Komponenty (`ui/components/Glass.kt` i `Components.kt`):
 
-1. `TimerBar`: cienki pasek 4 dp w kolorze `Gold`, płynnie maleje (animacja liniowa), w ostatnich 5 s przechodzi w `Wrong`.
-2. `AnswerCard`: duża karta odpowiedzi; wybrana ma złotą krawędź 1,5 dp i delikatne złote podświetlenie tła; po rozstrzygnięciu (trasa, przegląd) kolory `Correct` i `Wrong`.
-3. `ScoreRing`: duży pierścień wyniku z animowanym wypełnieniem, liczba punktów w Cormorant Garamond.
-4. `MediaView`: media na pełną szerokość z zaokrągleniem 20 dp, proporcje 16:9, nad treścią pytania; dla filmu złoty przycisk „Start” na środku.
+1. `AuroraBackground`: tło całej aplikacji (w `MainActivity`, pod nawigacją), 3 powoli dryfujące plamy; stoi w miejscu, gdy animacje systemowe są wyłączone.
+2. `GlassCard`: matowa karta z miękkim cieniem i krawędzią 1 px jaśniejszą u góry. Karta zaczyna się od `CardHeader` (limonkowa ikona i tytuł).
+3. `GlassButton`: pigułka; `Primary` limonkowa, `Secondary` szklana, `Ghost` sam tekst, `Danger` czerwony tekst. `GlassIconButton` 48 dp.
+4. `GlassChip`, `GlassBadge`, `GlassSegmentedControl` i `GlassSwitch` (wskaźnik i kciuk rozciągają się w ruchu, `LiquidSpan`), `GlassSwitchRow`, `GlassProgressRing`, `GlassDialog` (przyciski jeden pod drugim; `destructive` dla przerwania lub resetu).
+5. `AnswerCard`: wybrana ma pełne limonkowe wypełnienie; po rozstrzygnięciu (trasa, przegląd) zielona albo czerwona krawędź 1,5 dp i lekkie tło w tym kolorze.
+6. `TimerBar`: pasek 4 dp w kolorze `Accent`, płynnie maleje, w ostatnich 5 s przechodzi w `Danger`.
+7. `ResultRing`: pierścień wyniku z rosnącym łukiem i odliczaną liczbą punktów.
+8. `MediaView`: media na pełną szerokość, zaokrąglenie 20 dp, 16:9, nad treścią pytania; przy filmie limonkowy przycisk „Start” na środku.
 
-Ruch: przejścia między pytaniami slide + fade (300 ms), animowany licznik kilometrów, sprężynujące skalowanie kart przy naciśnięciu. Wibracje (`HapticFeedbackType`) przy zatwierdzeniu odpowiedzi, wyłączane w ustawieniach.
+Ruch: przejścia między pytaniami slide + fade (300 ms), animowany licznik kilometrów, sprężynujące zmniejszenie kart i przycisków przy naciśnięciu. Wibracje (`HapticFeedbackType`) przy zatwierdzeniu odpowiedzi, wyłączane w ustawieniach.
 
-Edge to edge z poprawną obsługą `WindowInsets`. Podczas egzaminu i trasy ekran nie wygasa (`FLAG_KEEP_SCREEN_ON`). Orientacja pionowa.
+Edge to edge z poprawną obsługą `WindowInsets` (przewijana treść wchodzi pod pasek nawigacji). Podczas egzaminu i trasy ekran nie wygasa (`FLAG_KEEP_SCREEN_ON`). Orientacja pionowa.
 
 ## Język i teksty
 
-Cały interfejs po polsku. Każdy tekst widoczny dla użytkownika w `res/values/strings.xml`, bez tekstów na sztywno w kodzie Compose. W tekstach interfejsu nie używaj myślników ani pauz.
+Cały interfejs po polsku. Każdy tekst widoczny dla użytkownika w `res/values/strings.xml`, bez tekstów na sztywno w kodzie Compose. Liczebniki przez `plurals` (1 pytanie, 2 pytania, 5 pytań); `MainActivity` wymusza polską lokalizację, więc odmiana jest poprawna także na telefonie w innym języku. W tekstach interfejsu nie używaj myślników ani pauz.
 
 ## Jakość i testy
 

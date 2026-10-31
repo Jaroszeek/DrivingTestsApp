@@ -1,25 +1,15 @@
 package pl.prawko.prestige.ui.route
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,17 +26,16 @@ import pl.prawko.prestige.R
 import pl.prawko.prestige.domain.model.QuestionType
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
-import pl.prawko.prestige.ui.components.GoldCard
-import pl.prawko.prestige.ui.components.PrimaryButton
-import pl.prawko.prestige.ui.components.ScreenHeader
-import pl.prawko.prestige.ui.theme.Background
-import pl.prawko.prestige.ui.theme.Gap
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.GoldLight
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.SurfaceHigh
-import pl.prawko.prestige.ui.theme.TextPrimary
-import pl.prawko.prestige.ui.theme.TextSecondary
+import pl.prawko.prestige.ui.components.CardHeader
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassCard
+import pl.prawko.prestige.ui.components.GlassSegmentedControl
+import pl.prawko.prestige.ui.components.GlassSwitchRow
+import pl.prawko.prestige.ui.components.ScreenColumn
+import pl.prawko.prestige.ui.components.TopBar
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Spacing
 import javax.inject.Inject
 
 data class PoolInfo(val count: Int = 0, val record: Int = 0, val lapLeft: Int = 0, val lapSize: Int = 0)
@@ -99,61 +88,34 @@ fun RouteSetupContent(
     onTimer: (Boolean) -> Unit,
     onStart: () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Gap),
-    ) {
-        ScreenHeader(stringResource(R.string.route_setup_title), onBack)
-        for (type in QuestionType.entries) {
-            val info = state.pools[type] ?: PoolInfo()
-            val selected = state.selected == type
-            GoldCard(
-                Modifier.fillMaxWidth(),
-                onClick = { onSelect(type) },
-                borderColor = if (selected) Gold else Gold.copy(alpha = 0.2f),
-                borderWidth = if (selected) 1.5.dp else 1.dp,
-            ) {
-                Text(
-                    stringResource(if (type == QuestionType.BASIC) R.string.type_basic else R.string.type_specialist),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = if (selected) GoldLight else TextPrimary,
-                )
-                Text(stringResource(R.string.route_pool_count, info.count), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                Text(stringResource(R.string.route_record, info.record), style = MaterialTheme.typography.labelMedium, color = Gold)
-                if (info.lapLeft > 0) {
-                    Text(
-                        stringResource(R.string.route_lap_left, info.lapLeft, info.lapSize),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+    val info = state.pools[state.selected] ?: PoolInfo()
+    ScreenColumn {
+        TopBar(stringResource(R.string.route_setup_title), onBack)
+        GlassSegmentedControl(
+            listOf(stringResource(R.string.type_basic), stringResource(R.string.type_specialist)),
+            selectedIndex = QuestionType.entries.indexOf(state.selected),
+            onSelect = { onSelect(QuestionType.entries[it]) },
+        )
+        GlassCard(Modifier.fillMaxWidth()) {
+            CardHeader(R.drawable.ic_trophy, stringResource(R.string.route_summary_record))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text("${info.record}", Modifier.alignByBaseline(), color = Palette.Accent, style = AppType.numberXL)
+                Text(stringResource(R.string.km_unit), Modifier.alignByBaseline(), style = AppType.title)
+            }
+            Text(stringResource(R.string.route_pool_count, pluralStringResource(R.plurals.questions, info.count, info.count)), color = Palette.TextSecondary, style = AppType.bodySmall)
+            if (info.lapLeft > 0) {
+                Text(stringResource(R.string.route_lap_left, info.lapLeft, info.lapSize), color = Palette.TextSecondary, style = AppType.bodySmall)
             }
         }
-        GoldCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.route_timer), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                    Text(stringResource(R.string.route_timer_hint), style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                }
-                Switch(checked = state.timer, onCheckedChange = onTimer, colors = goldSwitch())
-            }
+        GlassCard(Modifier.fillMaxWidth()) {
+            GlassSwitchRow(stringResource(R.string.route_timer), state.timer, onTimer, text = stringResource(R.string.route_timer_hint))
         }
-        Spacer(Modifier.padding(4.dp))
-        PrimaryButton(
+        GlassButton(
             stringResource(R.string.route_start),
             onStart,
-            enabled = (state.pools[state.selected]?.count ?: 0) > 0,
-            modifier = Modifier.padding(bottom = 16.dp),
+            Modifier.fillMaxWidth().padding(top = Spacing.s),
+            icon = R.drawable.ic_play_arrow,
+            enabled = info.count > 0,
         )
     }
 }
-
-@Composable
-fun goldSwitch() = SwitchDefaults.colors(
-    checkedThumbColor = Background,
-    checkedTrackColor = Gold,
-    uncheckedThumbColor = TextSecondary,
-    uncheckedTrackColor = SurfaceHigh,
-    uncheckedBorderColor = Gold.copy(alpha = 0.25f),
-)

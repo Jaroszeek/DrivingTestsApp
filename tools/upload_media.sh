@@ -17,6 +17,9 @@ for dir in "$media_dir/$tag"-*/; do
 
   # Lista plików już wgranych (z paginacją, wydanie może mieć do 1000 plików).
   id="$(gh api "repos/$repo/releases/tags/$release" --jq .id)"
+  # Przerwane wgrywanie zostawia plik w stanie innym niż "uploaded", którego nie da się pobrać: usuń go i wgraj od nowa.
+  gh api --paginate "repos/$repo/releases/$id/assets" --jq '.[] | select(.state != "uploaded") | .id' |
+    while read -r broken; do gh api -X DELETE "repos/$repo/releases/assets/$broken"; done
   gh api --paginate "repos/$repo/releases/$id/assets" --jq '.[].name' | sort > "$work/uploaded.txt"
   (cd "$dir" && ls | sort | comm -23 - "$work/uploaded.txt") > "$work/todo.txt"
   echo "$release: do wgrania $(wc -l < "$work/todo.txt") plików"

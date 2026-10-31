@@ -61,7 +61,8 @@ fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
         }
         composable<Screen.Home> {
             HomeScreen(
-                onExam = { nav.navigate(Screen.ExamSetup) },
+                onExam = { nav.navigate(Screen.Exam(it)) },
+                onExamSetup = { nav.navigate(Screen.ExamSetup) },
                 onRoute = { nav.navigate(Screen.RouteSetup) },
                 onSettings = { nav.navigate(Screen.Settings) },
             )
@@ -71,7 +72,8 @@ fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
         }
         composable<Screen.Exam> {
             ExamScreen(
-                onFinished = { id -> nav.navigate(Screen.ExamResult(id)) { popUpTo(Screen.ExamSetup) } },
+                // Wynik zastępuje egzamin, żeby „wstecz” nie wracało do zakończonego egzaminu.
+                onFinished = { id -> nav.navigate(Screen.ExamResult(id)) { popUpTo<Screen.Exam> { inclusive = true } } },
                 onExit = { nav.popBackStack() },
             )
         }
@@ -79,7 +81,7 @@ fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
             val id = entry.toRoute<Screen.ExamResult>().resultId
             ExamResultScreen(
                 onReview = { nav.navigate(Screen.ExamReview(id)) },
-                onNewExam = { nav.popBackStack(Screen.ExamSetup, inclusive = false) },
+                onNewExam = { nav.navigate(Screen.ExamSetup) { popUpTo(Screen.Home) } },
                 onHome = { nav.popBackStack(Screen.Home, inclusive = false) },
             )
         }

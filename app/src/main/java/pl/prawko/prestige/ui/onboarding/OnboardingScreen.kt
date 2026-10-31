@@ -4,11 +4,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +32,11 @@ import pl.prawko.prestige.R
 import pl.prawko.prestige.data.sync.SyncRepository
 import pl.prawko.prestige.data.sync.SyncResult
 import pl.prawko.prestige.domain.repository.SettingsRepository
-import pl.prawko.prestige.ui.components.PrimaryButton
-import pl.prawko.prestige.ui.components.SecondaryButton
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.TextPrimary
-import pl.prawko.prestige.ui.theme.TextSecondary
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassButtonStyle
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Spacing
 
 enum class OnboardingState { Syncing, Offline, Error, Done }
 
@@ -80,28 +79,35 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = hiltViewModel
 @Composable
 fun OnboardingContent(state: OnboardingState, onRetry: () -> Unit, onUseSample: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().systemBarsPadding().padding(ScreenPadding),
+        Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = Spacing.xxl, vertical = Spacing.l),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Spacing.l, Alignment.CenterVertically),
     ) {
         Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(140.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = TextPrimary)
+        Text(stringResource(R.string.app_name), style = AppType.display, textAlign = TextAlign.Center)
         when (state) {
             OnboardingState.Syncing, OnboardingState.Done -> {
-                CircularProgressIndicator(color = Gold, strokeWidth = 2.dp, modifier = Modifier.size(36.dp))
-                Text(stringResource(R.string.onboarding_syncing), style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                CircularProgressIndicator(Modifier.size(32.dp), color = Palette.Accent, strokeWidth = 3.dp, trackColor = Palette.SurfaceRaised)
+                Text(stringResource(R.string.onboarding_syncing), style = AppType.title)
                 Hint(stringResource(R.string.onboarding_syncing_hint))
             }
             OnboardingState.Offline, OnboardingState.Error -> {
                 val offline = state == OnboardingState.Offline
                 Text(
                     stringResource(if (offline) R.string.onboarding_offline_title else R.string.onboarding_error_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = TextPrimary,
+                    style = AppType.headline,
+                    textAlign = TextAlign.Center,
                 )
                 Hint(stringResource(if (offline) R.string.onboarding_offline_text else R.string.onboarding_error_text))
-                PrimaryButton(stringResource(R.string.onboarding_retry), onRetry, Modifier.padding(top = 8.dp))
-                if (BuildConfig.DEBUG) SecondaryButton(stringResource(R.string.debug_use_sample), onUseSample)
+                GlassButton(
+                    stringResource(R.string.onboarding_retry),
+                    onRetry,
+                    Modifier.fillMaxWidth().padding(top = Spacing.s),
+                    icon = R.drawable.ic_sync,
+                )
+                if (BuildConfig.DEBUG) {
+                    GlassButton(stringResource(R.string.debug_use_sample), onUseSample, Modifier.fillMaxWidth(), GlassButtonStyle.Secondary)
+                }
             }
         }
     }
@@ -109,5 +115,5 @@ fun OnboardingContent(state: OnboardingState, onRetry: () -> Unit, onUseSample: 
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, textAlign = TextAlign.Center)
+    Text(text, color = Palette.TextSecondary, style = AppType.body, textAlign = TextAlign.Center)
 }

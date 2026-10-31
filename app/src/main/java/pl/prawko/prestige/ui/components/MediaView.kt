@@ -16,12 +16,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,12 +31,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -50,19 +44,17 @@ import coil3.compose.AsyncImage
 import pl.prawko.prestige.R
 import pl.prawko.prestige.data.media.MediaCache
 import pl.prawko.prestige.domain.model.MediaType
-import pl.prawko.prestige.ui.theme.Background
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.MediaShape
-import pl.prawko.prestige.ui.theme.Surface
-import pl.prawko.prestige.ui.theme.SurfaceHigh
-import pl.prawko.prestige.ui.theme.TextSecondary
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Shapes
+import pl.prawko.prestige.ui.theme.Spacing
 
 /** Dostarczane w MainActivity, żeby komponenty mogły używać wspólnej pamięci podręcznej mediów. */
 val LocalMediaCache = staticCompositionLocalOf<MediaCache?> { null }
 
 /**
  * Media pytania: 16:9, zaokrąglenie 20 dp.
- * Film nie startuje sam: odtwarza się, gdy [play] = true; [showStart] pokazuje złoty przycisk Start (tylko przy filmie).
+ * Film nie startuje sam: odtwarza się, gdy [play] = true; [showStart] pokazuje limonkowy przycisk Start (tylko przy filmie).
  * Po 2 nieudanych próbach pojawia się „Pomiń media”, które wywołuje [onSkip].
  */
 @Composable
@@ -90,8 +82,9 @@ fun MediaView(
         modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .clip(MediaShape)
-            .background(Surface),
+            .clip(Shapes.Medium)
+            .background(Palette.Surface)
+            .specularEdge(Shapes.Medium),
         contentAlignment = Alignment.Center,
     ) {
         when {
@@ -171,41 +164,27 @@ private fun VideoPlayer(url: String, play: Boolean, onLoaded: () -> Unit, onEnde
 
 @Composable
 private fun StartButton(onClick: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Background.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-        TextButton(
-            onClick = onClick,
-            modifier = Modifier.clip(CircleShape).background(Gold).padding(horizontal = 12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(painterResource(R.drawable.ic_play), null, tint = Background, modifier = Modifier.size(22.dp))
-                Text(stringResource(R.string.media_start), color = Background, style = MaterialTheme.typography.labelLarge)
-            }
-        }
+    Box(Modifier.fillMaxSize().background(Palette.Scrim), contentAlignment = Alignment.Center) {
+        GlassButton(stringResource(R.string.media_start), onClick, icon = R.drawable.ic_play_arrow)
     }
 }
 
 @Composable
 private fun MediaError(showSkip: Boolean, onRetry: () -> Unit, onSkip: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(16.dp)) {
-        Text(
-            stringResource(R.string.media_error),
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-            textAlign = TextAlign.Center,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            TextButton(onClick = onRetry) {
-                Icon(painterResource(R.drawable.ic_refresh), null, tint = Gold, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.retry), color = Gold, modifier = Modifier.padding(start = 6.dp))
-            }
-            if (showSkip) {
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.media_skip), color = TextSecondary) }
-            }
+    Column(
+        Modifier.padding(Spacing.l),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        Text(stringResource(R.string.media_error), style = AppType.bodySmall, color = Palette.TextSecondary, textAlign = TextAlign.Center)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            GlassButton(stringResource(R.string.retry), onRetry, style = GlassButtonStyle.Secondary, icon = R.drawable.ic_sync)
+            if (showSkip) GlassButton(stringResource(R.string.media_skip), onSkip, style = GlassButtonStyle.Ghost)
         }
     }
 }
 
-/** Złoty połysk w miejscu ładowanego medium (stała przestrzeń 16:9, bez skoków układu). */
+/** Połysk w miejscu ładowanego medium (stała przestrzeń 16:9, bez skoków układu). */
 @Composable
 private fun Shimmer() {
     val x by rememberInfiniteTransition(label = "shimmer").animateFloat(
@@ -217,9 +196,9 @@ private fun Shimmer() {
     Box(
         Modifier.fillMaxSize().background(
             Brush.linearGradient(
-                colors = listOf(SurfaceHigh, Gold.copy(alpha = 0.12f), SurfaceHigh),
-                start = androidx.compose.ui.geometry.Offset(x * 800f, 0f),
-                end = androidx.compose.ui.geometry.Offset(x * 800f + 400f, 400f),
+                colors = listOf(Palette.Surface, Palette.SurfaceRaised, Palette.Surface),
+                start = Offset(x * 800f, 0f),
+                end = Offset(x * 800f + 400f, 400f),
             ),
         ),
     )

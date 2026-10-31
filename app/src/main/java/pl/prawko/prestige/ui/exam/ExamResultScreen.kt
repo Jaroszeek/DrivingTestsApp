@@ -1,39 +1,35 @@
 package pl.prawko.prestige.ui.exam
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -51,22 +47,22 @@ import pl.prawko.prestige.domain.model.ReviewItem
 import pl.prawko.prestige.domain.repository.StatsRepository
 import pl.prawko.prestige.ui.components.AnswerState
 import pl.prawko.prestige.ui.components.EmptyText
-import pl.prawko.prestige.ui.components.GoldCard
+import pl.prawko.prestige.ui.components.GlassButton
+import pl.prawko.prestige.ui.components.GlassButtonStyle
+import pl.prawko.prestige.ui.components.GlassCard
+import pl.prawko.prestige.ui.components.GlassSegmentedControl
 import pl.prawko.prestige.ui.components.MediaView
-import pl.prawko.prestige.ui.components.PrimaryButton
 import pl.prawko.prestige.ui.components.QuestionBody
-import pl.prawko.prestige.ui.components.ScoreRing
-import pl.prawko.prestige.ui.components.ScreenHeader
-import pl.prawko.prestige.ui.components.SecondaryButton
+import pl.prawko.prestige.ui.components.ResultRing
+import pl.prawko.prestige.ui.components.ScreenColumn
+import pl.prawko.prestige.ui.components.StatCell
+import pl.prawko.prestige.ui.components.TopBar
 import pl.prawko.prestige.ui.components.formatTime
-import pl.prawko.prestige.ui.theme.Correct
-import pl.prawko.prestige.ui.theme.Gap
-import pl.prawko.prestige.ui.theme.Gold
-import pl.prawko.prestige.ui.theme.GoldLight
-import pl.prawko.prestige.ui.theme.ScreenPadding
-import pl.prawko.prestige.ui.theme.TextPrimary
-import pl.prawko.prestige.ui.theme.TextSecondary
-import pl.prawko.prestige.ui.theme.Wrong
+import pl.prawko.prestige.ui.theme.Alphas
+import pl.prawko.prestige.ui.theme.AppType
+import pl.prawko.prestige.ui.theme.Palette
+import pl.prawko.prestige.ui.theme.Sizes
+import pl.prawko.prestige.ui.theme.Spacing
 import javax.inject.Inject
 
 data class ResultUiState(val result: ExamResult? = null, val review: List<ReviewItem> = emptyList())
@@ -93,35 +89,30 @@ fun ExamResultScreen(onReview: () -> Unit, onNewExam: () -> Unit, onHome: () -> 
 
 @Composable
 fun ExamResultContent(result: ExamResult, onReview: () -> Unit, onNewExam: () -> Unit, onHome: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(ScreenPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Gap),
-    ) {
-        Spacer(Modifier.height(12.dp))
-        ScoreRing(result.points, result.maxPoints, result.passed)
+    ScreenColumn(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(if (result.passed) R.string.result_passed else R.string.result_failed),
-            style = MaterialTheme.typography.displayMedium,
-            color = if (result.passed) GoldLight else Wrong,
+            Modifier.padding(top = Spacing.xl),
+            style = AppType.display,
         )
-        GoldCard(Modifier.fillMaxWidth()) {
-            ResultRow(stringResource(R.string.result_points), stringResource(R.string.points_of, result.points, result.maxPoints))
-            ResultRow(stringResource(R.string.result_time), formatTime(result.durationSeconds * 1000L))
-            ResultRow(stringResource(R.string.result_errors), result.wrongCount.toString())
+        Text(
+            stringResource(R.string.result_subtitle, stringResource(result.variant.title), result.category),
+            color = Palette.TextSecondary,
+            style = AppType.body,
+        )
+        ResultRing(result.points, result.maxPoints, result.passed, Modifier.padding(vertical = Spacing.l))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                StatCell(stringResource(R.string.points_of, result.points, result.maxPoints), stringResource(R.string.result_points), Modifier.weight(1.3f))
+                StatCell(formatTime(result.durationSeconds * 1000L), stringResource(R.string.result_time), Modifier.weight(1f))
+                StatCell(result.wrongCount.toString(), stringResource(R.string.result_errors), Modifier.weight(1f))
+            }
         }
-        Spacer(Modifier.height(4.dp))
-        PrimaryButton(stringResource(R.string.result_review), onReview)
-        SecondaryButton(stringResource(R.string.result_new_exam), onNewExam)
-        SecondaryButton(stringResource(R.string.go_home), onHome)
-    }
-}
-
-@Composable
-private fun ResultRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = TextSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = TextPrimary)
+        Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            GlassButton(stringResource(R.string.result_review), onReview, Modifier.fillMaxWidth())
+            GlassButton(stringResource(R.string.result_new_exam), onNewExam, Modifier.fillMaxWidth(), GlassButtonStyle.Secondary)
+            GlassButton(stringResource(R.string.go_home), onHome, Modifier.fillMaxWidth(), GlassButtonStyle.Ghost)
+        }
     }
 }
 
@@ -148,53 +139,32 @@ private fun ReviewList(
     onOpen: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = ScreenPadding)) {
-        ScreenHeader(stringResource(R.string.review_title), onBack)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            for ((value, label) in listOf(false to R.string.review_all, true to R.string.review_wrong)) {
-                FilterChip(
-                    selected = onlyWrong == value,
-                    onClick = { onFilter(value) },
-                    label = { Text(stringResource(label)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Gold.copy(alpha = 0.18f),
-                        selectedLabelColor = GoldLight,
-                        labelColor = TextSecondary,
-                    ),
-                )
-            }
-        }
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = Spacing.xl).padding(top = Spacing.l),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        TopBar(stringResource(R.string.review_title), onBack)
+        GlassSegmentedControl(
+            listOf(stringResource(R.string.review_all), stringResource(R.string.review_wrong)),
+            selectedIndex = if (onlyWrong) 1 else 0,
+            onSelect = { onFilter(it == 1) },
+        )
         val shown = items.withIndex().filter { !onlyWrong || !it.value.isCorrect }
         if (shown.isEmpty()) EmptyText(stringResource(R.string.review_empty))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            itemsIndexed(shown, key = { _, it -> it.index }) { _, (index, item) ->
-                GoldCard(
-                    Modifier.fillMaxWidth(),
-                    onClick = { onOpen(index) },
-                    contentPadding = PaddingValues(16.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.size(10.dp).clip(CircleShape).background(if (item.isCorrect) Correct else Wrong))
-                        Text(
-                            "${index + 1}",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = GoldLight,
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
+        val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Spacing.xxl
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.m), contentPadding = PaddingValues(bottom = bottom)) {
+            items(shown, key = { it.index }) { (index, item) ->
+                GlassCard(Modifier.fillMaxWidth(), onClick = { onOpen(index) }, contentPadding = PaddingValues(Spacing.l)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        NumberBadge(index + 1, item.isCorrect)
                         Text(
                             item.question.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimary,
+                            Modifier.weight(1f),
+                            style = AppType.bodySmall,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            stringResource(R.string.points_short, item.question.points),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
+                        Text(stringResource(R.string.points_short, item.question.points), color = Palette.TextTertiary, style = AppType.labelSmall)
                     }
                 }
             }
@@ -202,15 +172,22 @@ private fun ReviewList(
     }
 }
 
+/** Numer pytania w kółku: zielonym przy dobrej odpowiedzi, czerwonym przy złej. */
+@Composable
+private fun NumberBadge(number: Int, correct: Boolean) {
+    val tone = if (correct) Palette.Success else Palette.Danger
+    Box(
+        Modifier.size(Sizes.NumberBadge).clip(CircleShape).background(tone.copy(alpha = Alphas.ACCENT_WASH)),
+        contentAlignment = Alignment.Center,
+    ) { Text("$number", color = tone, style = AppType.label, textAlign = TextAlign.Center) }
+}
+
 @Composable
 private fun ReviewDetail(item: ReviewItem, number: Int, onBack: () -> Unit) {
     val q = item.question
     var playing by remember(q.id) { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Gap),
-    ) {
-        ScreenHeader(stringResource(R.string.review_question, number), onBack)
+    ScreenColumn {
+        TopBar(stringResource(R.string.review_question, number), onBack)
         QuestionBody(
             question = q,
             stateOf = { key ->
@@ -240,19 +217,20 @@ private fun ReviewDetail(item: ReviewItem, number: Int, onBack: () -> Unit) {
             "N" -> stringResource(R.string.answer_no)
             else -> item.given
         }
-        Text(
-            stringResource(R.string.review_your_answer, given),
-            style = MaterialTheme.typography.titleMedium,
-            color = if (item.isCorrect) Correct else Wrong,
-        )
-        if (q.type == QuestionType.BASIC || !item.isCorrect) {
-            val correct = when (q.correct) {
-                "T" -> stringResource(R.string.answer_yes)
-                "N" -> stringResource(R.string.answer_no)
-                else -> q.correct
+        GlassCard(Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(R.string.review_your_answer, given),
+                color = if (item.isCorrect) Palette.Success else Palette.Danger,
+                style = AppType.title,
+            )
+            if (q.type == QuestionType.BASIC || !item.isCorrect) {
+                val correct = when (q.correct) {
+                    "T" -> stringResource(R.string.answer_yes)
+                    "N" -> stringResource(R.string.answer_no)
+                    else -> q.correct
+                }
+                Text(stringResource(R.string.review_correct_answer, correct), color = Palette.TextSecondary, style = AppType.body)
             }
-            Text(stringResource(R.string.review_correct_answer, correct), style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
