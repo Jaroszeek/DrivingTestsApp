@@ -93,7 +93,7 @@ Telefon, pionowo, 1080 x 2400, z prawdziwymi danymi i czystym paskiem stanu (try
 Przy nowych zrzutach unikaj pytań, w których film lub zdjęcie ma znak wodny firmy innej niż PWPW
 (np. „Zdamy.to”, „Liwona”); w sklepie wygląda to jak cudza marka.
 Zrzut z emulatora: `adb exec-out screencap -p > zrzut1.png`.
-Grafika „feature graphic” 1024 x 500: limonkowa kierownica z ikony na tle `#0A0B0E` i nazwa w Instrument Serif.
+Grafika „feature graphic” 1024 x 500 (wymagana przez Sklep Play): `docs/sklep/feature_graphic.png`.
 
 ## 5. Prywatność
 
