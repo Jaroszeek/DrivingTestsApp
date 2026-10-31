@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prawko Prestige</string>
+
+    <!-- Wspólne -->
+    <string name="back">Wstecz</string>
+    <string name="close">Zamknij</string>
+    <string name="cancel">Anuluj</string>
+    <string name="confirm">Potwierdź</string>
+    <string name="retry">Ponów</string>
+    <string name="points_short">%1$d\u00A0pkt</string>
+    <string name="points_of">%1$d z %2$d\u00A0pkt</string>
+    <string name="type_basic">Podstawowe</string>
+    <string name="type_specialist">Specjalistyczne</string>
+    <string name="answer_yes">TAK</string>
+    <string name="answer_no">NIE</string>
+    <string name="km_value">%1$d\u00A0km</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="go_home">Ekran główny</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_syncing">Pobieranie bazy pytań</string>
+    <string name="onboarding_syncing_hint">To potrwa tylko chwilę. Potem aplikacja działa także bez internetu.</string>
+    <string name="onboarding_offline_title">Brak połączenia</string>
+    <string name="onboarding_offline_text">Do pierwszego uruchomienia potrzebny jest internet, aby pobrać bazę pytań. Połącz się z siecią i spróbuj ponownie.</string>
+    <string name="onboarding_error_title">Nie udało się pobrać danych</string>
+    <string name="onboarding_error_text">Serwer z bazą pytań odpowiedział nieprawidłowo. Spróbuj ponownie za chwilę.</string>
+    <string name="onboarding_retry">Spróbuj ponownie</string>
+    <string name="debug_use_sample">Użyj danych testowych</string>
+
+    <!-- Ekran główny -->
+    <string name="home_greeting">Witaj za kierownicą</string>
+    <string name="home_subtitle">Kategoria %1$s</string>
+    <string name="home_exam_title">Egzamin</string>
+    <string name="home_exam_subtitle">Pełny egzamin państwowy albo trening jednej części</string>
+    <string name="home_route_title">Nieskończona trasa</string>
+    <string name="home_route_subtitle">Pytania bez końca. Każda dobra odpowiedź to kolejny kilometr.</string>
+    <string name="home_stats_title">Twoje wyniki</string>
+    <string name="home_stats_empty">Rozwiąż pierwszy egzamin, a tutaj pojawią się Twoje statystyki.</string>
+    <string name="stat_exams">Egzaminy</string>
+    <string name="stat_passed">Zdane</string>
+    <string name="stat_last">Ostatni wynik</string>
+    <string name="stat_route_record">Rekord trasy</string>
+    <string name="update_banner">Dostępna jest nowa wersja aplikacji. Zaktualizuj ją w Sklepie Play, aby korzystać z najnowszej bazy pytań.</string>
+    <string name="settings">Ustawienia</string>
+
+    <!-- Wybór egzaminu -->
+    <string name="exam_setup_title">Wybierz egzamin</string>
+    <string name="variant_full">Pełny egzamin</string>
+    <string name="variant_basic">Tylko podstawowe</string>
+    <string name="variant_spec">Tylko specjalistyczne</string>
+    <string name="variant_details">%1$d\u00A0pytań · maks. %2$d\u00A0pkt · zdajesz od %3$d\u00A0pkt · %4$d\u00A0min</string>
+    <string name="exam_setup_hint">Warianty z samymi pytaniami podstawowymi albo specjalistycznymi to tryb treningowy. Na egzaminie państwowym ich nie ma.</string>
+    <string name="exam_empty_pool">W bazie nie ma pytań dla wybranej kategorii.</string>
+
+    <!-- Egzamin -->
+    <string name="question_counter">%1$d/%2$d</string>
+    <string name="phase_reading">Czas na zapoznanie się: %1$d s</string>
+    <string name="phase_waiting_video">Film wystartuje za %1$d s</string>
+    <string name="phase_playing">Odtwarzanie filmu</string>
+    <string name="phase_answering">Czas na odpowiedź: %1$d s</string>
+    <string name="phase_loading">Wczytywanie materiału</string>
+    <string name="ready">Jestem gotowy</string>
+    <string name="next_question">Następne pytanie</string>
+    <string name="finish_exam">Zakończ egzamin</string>
+    <string name="exam_leave_title">Przerwać egzamin?</string>
+    <string name="exam_leave_text">Przerwany egzamin nie trafi do statystyk.</string>
+    <string name="exam_leave_confirm">Przerwij</string>
+    <string name="exam_leave_cancel">Wróć do egzaminu</string>
+    <string name="exam_continue_title">Kontynuować egzamin?</string>
+    <string name="exam_continue_text">Egzamin został przerwany. Możesz wrócić do bieżącego pytania albo przerwać egzamin.</string>
+    <string name="exam_continue">Kontynuuj</string>
+    <string name="exam_abort">Przerwij</string>
+
+    <!-- Media -->
+    <string name="media_start">Start</string>
+    <string name="media_error">Nie udało się wczytać materiału</string>
+    <string name="media_skip">Pomiń media</string>
+    <string name="media_description">Materiał do pytania</string>
+
+    <!-- Wynik -->
+    <string name="result_passed">ZDANY</string>
+    <string name="result_failed">NIEZDANY</string>
+    <string name="result_points">Punkty</string>
+    <string name="result_time">Czas</string>
+    <string name="result_errors">Błędy</string>
+    <string name="result_review">Przejrzyj odpowiedzi</string>
+    <string name="result_new_exam">Nowy egzamin</string>
+    <string name="time_format">%1$d:%2$02d</string>
+
+    <!-- Przegląd -->
+    <string name="review_title">Przegląd odpowiedzi</string>
+    <string name="review_all">Wszystkie</string>
+    <string name="review_wrong">Tylko błędne</string>
+    <string name="review_your_answer">Twoja odpowiedź: %1$s</string>
+    <string name="review_no_answer">Brak odpowiedzi</string>
+    <string name="review_correct_answer">Poprawna odpowiedź: %1$s</string>
+    <string name="review_question">Pytanie %1$d</string>
+    <string name="review_empty">Brak błędnych odpowiedzi. Gratulacje!</string>
+
+    <!-- Trasa -->
+    <string name="route_setup_title">Nieskończona trasa</string>
+    <string name="route_pool_count">%1$d pytań w puli</string>
+    <string name="route_record">Rekord: %1$d\u00A0km</string>
+    <string name="route_lap_left">Na tym okrążeniu zostało %1$d z %2$d pytań</string>
+    <string name="route_timer">Licznik czasu</string>
+    <string name="route_timer_hint">Te same czasy co na egzaminie</string>
+    <string name="route_start">Ruszaj</string>
+    <string name="route_streak">Seria %1$d</string>
+    <string name="route_plus_km">+1\u00A0km</string>
+    <string name="route_correct">Dobrze!</string>
+    <string name="route_wrong">Niestety źle</string>
+    <string name="route_next">Dalej</string>
+    <string name="route_end">Zakończ trasę</string>
+    <string name="route_end_title">Zakończyć trasę?</string>
+    <string name="route_end_text">Zobaczysz podsumowanie przejechanych kilometrów. Postęp okrążenia zostanie zapamiętany.</string>
+    <string name="route_end_confirm">Zakończ</string>
+    <string name="route_end_cancel">Jedź dalej</string>
+    <string name="route_summary_title">Koniec trasy</string>
+    <string name="route_summary_accuracy">Skuteczność</string>
+    <string name="route_summary_streak">Najdłuższa seria</string>
+    <string name="route_summary_record">Rekord wszechczasów</string>
+    <string name="route_new_record">Nowy rekord!</string>
+    <string name="route_again">Nowa trasa</string>
+
+    <!-- Ustawienia -->
+    <string name="settings_category">Kategoria prawa jazdy</string>
+    <string name="settings_category_title">Zmienić kategorię na %1$s?</string>
+    <string name="settings_category_text">Postęp okrążeń nieskończonej trasy dla kategorii %1$s zostanie wyzerowany.</string>
+    <string name="settings_offline">Pobierz wszystko do trybu offline</string>
+    <string name="settings_offline_size">Około %1$d MB</string>
+    <string name="settings_offline_progress">Pobrano %1$d z %2$d</string>
+    <string name="settings_offline_done">Materiały pobrane</string>
+    <string name="settings_download">Pobierz</string>
+    <string name="settings_clear_cache">Wyczyść pamięć podręczną</string>
+    <string name="settings_cache_size">Zajęte: %1$s</string>
+    <string name="settings_clear">Wyczyść</string>
+    <string name="settings_vibration">Wibracje</string>
+    <string name="settings_vibration_hint">Przy zatwierdzeniu odpowiedzi</string>
+    <string name="settings_auto_advance">Automatyczne przejście w trasie</string>
+    <string name="settings_auto_advance_hint">Po poprawnej odpowiedzi, po 1,5 s</string>
+    <string name="settings_data">Baza pytań</string>
+    <string name="settings_data_version">Wersja %1$d</string>
+    <string name="settings_last_sync">Ostatnia synchronizacja: %1$s</string>
+    <string name="settings_never">nigdy</string>
+    <string name="settings_sync_now">Synchronizuj teraz</string>
+    <string name="settings_sync_running">Synchronizacja…</string>
+    <string name="settings_sync_ok">Baza pytań jest aktualna</string>
+    <string name="settings_sync_offline">Brak połączenia z internetem</string>
+    <string name="settings_sync_error">Synchronizacja nie powiodła się</string>
+    <string name="settings_reset">Resetuj statystyki</string>
+    <string name="settings_reset_title">Zresetować statystyki?</string>
+    <string name="settings_reset_text">Usuniesz wszystkie wyniki egzaminów i rekordy trasy. Tego nie da się cofnąć.</string>
+    <string name="settings_reset_confirm">Resetuj</string>
+    <string name="settings_app_version">Wersja aplikacji %1$s</string>
+    <string name="settings_debug_local">Dane testowe z pakietu (debug)</string>
+</resources>

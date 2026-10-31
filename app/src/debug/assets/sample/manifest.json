@@ -1,0 +1,47 @@
+{
+  "dataVersion": 1,
+  "minAppVersion": 1,
+  "questionsUrl": "asset://sample/questions.json",
+  "questionsSha256": "79c6d571251cfa756b585f1aa7c3b0797d769ccbbe6ae14a73b61282952f3f2e",
+  "mediaBaseUrl": "asset://sample/media/",
+  "offlinePackSizeMb": 1,
+  "examConfig": {
+    "totalTimeSeconds": 1500,
+    "basicReadSeconds": 20,
+    "basicAnswerSeconds": 15,
+    "specialistSeconds": 50,
+    "variants": {
+      "FULL": {
+        "basic": {
+          "3": 10,
+          "2": 6,
+          "1": 4
+        },
+        "specialist": {
+          "3": 6,
+          "2": 4,
+          "1": 2
+        },
+        "passPoints": 68
+      },
+      "BASIC_ONLY": {
+        "basic": {
+          "3": 10,
+          "2": 6,
+          "1": 4
+        },
+        "specialist": {},
+        "passPoints": 43
+      },
+      "SPEC_ONLY": {
+        "basic": {},
+        "specialist": {
+          "3": 6,
+          "2": 4,
+          "1": 2
+        },
+        "passPoints": 26
+      }
+    }
+  }
+}
