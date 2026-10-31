@@ -1,5 +1,6 @@
 package pl.prawko.prestige.ui.theme
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -37,6 +38,12 @@ private fun serif(size: Int, line: Int) = TextStyle(
     lineHeight = line.sp,
     letterSpacing = (-0.01f).em,
 )
+
+/**
+ * Etykieta w stałym miejscu (segmenty) zmniejsza się przy dużej czcionce systemowej,
+ * zamiast ucinać koniec słowa; nie schodzi poniżej 7 sp.
+ */
+fun TextStyle.fitting() = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = fontSize)
 
 object AppType {
     val display = serif(44, 48)

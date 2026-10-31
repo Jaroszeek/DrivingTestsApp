@@ -56,6 +56,7 @@ import pl.prawko.prestige.ui.components.QuestionBody
 import pl.prawko.prestige.ui.components.ResultRing
 import pl.prawko.prestige.ui.components.ScreenColumn
 import pl.prawko.prestige.ui.components.StatCell
+import pl.prawko.prestige.ui.components.StatRow
 import pl.prawko.prestige.ui.components.TopBar
 import pl.prawko.prestige.ui.components.formatTime
 import pl.prawko.prestige.ui.theme.Alphas
@@ -102,7 +103,7 @@ fun ExamResultContent(result: ExamResult, onReview: () -> Unit, onNewExam: () ->
         )
         ResultRing(result.points, result.maxPoints, result.passed, Modifier.padding(vertical = Spacing.l))
         GlassCard(Modifier.fillMaxWidth()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            StatRow {
                 StatCell(stringResource(R.string.points_of, result.points, result.maxPoints), stringResource(R.string.result_points), Modifier.weight(1.3f))
                 StatCell(formatTime(result.durationSeconds * 1000L), stringResource(R.string.result_time), Modifier.weight(1f))
                 StatCell(result.wrongCount.toString(), stringResource(R.string.result_errors), Modifier.weight(1f))

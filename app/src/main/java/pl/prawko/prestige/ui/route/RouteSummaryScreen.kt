@@ -20,6 +20,7 @@ import pl.prawko.prestige.ui.components.GlassButtonStyle
 import pl.prawko.prestige.ui.components.GlassCard
 import pl.prawko.prestige.ui.components.ScreenColumn
 import pl.prawko.prestige.ui.components.StatCell
+import pl.prawko.prestige.ui.components.StatRow
 import pl.prawko.prestige.ui.theme.AppType
 import pl.prawko.prestige.ui.theme.Palette
 import pl.prawko.prestige.ui.theme.Spacing
@@ -40,7 +41,7 @@ fun RouteSummaryScreen(summary: Screen.RouteSummary, onAgain: () -> Unit, onHome
         }
         if (summary.newRecord) GlassBadge(stringResource(R.string.route_new_record), tone = BadgeTone.Accent)
         GlassCard(Modifier.fillMaxWidth().padding(top = Spacing.l)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            StatRow {
                 StatCell(stringResource(R.string.percent_value, summary.accuracy), stringResource(R.string.route_summary_accuracy), Modifier.weight(1f))
                 StatCell(summary.bestStreak.toString(), stringResource(R.string.route_summary_streak), Modifier.weight(1f))
                 StatCell(stringResource(R.string.km_value, summary.record), stringResource(R.string.stat_record), Modifier.weight(1f))

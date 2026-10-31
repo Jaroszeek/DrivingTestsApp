@@ -42,6 +42,7 @@ import pl.prawko.prestige.ui.components.GlassIconButton
 import pl.prawko.prestige.ui.components.ScreenColumn
 import pl.prawko.prestige.ui.components.ScreenTitle
 import pl.prawko.prestige.ui.components.StatCell
+import pl.prawko.prestige.ui.components.StatRow
 import pl.prawko.prestige.ui.theme.AppType
 import pl.prawko.prestige.ui.theme.Palette
 import pl.prawko.prestige.ui.theme.PrestigeTheme
@@ -164,7 +165,7 @@ private fun StatsCard(stats: ExamStats) {
         if (stats.examCount == 0) {
             Hint(stringResource(R.string.home_stats_empty))
         } else {
-            Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            StatRow {
                 StatCell(stats.examCount.toString(), stringResource(R.string.stat_exams), Modifier.weight(1f))
                 StatCell(stringResource(R.string.percent_value, stats.passedPercent), stringResource(R.string.stat_passed), Modifier.weight(1f))
                 StatCell(

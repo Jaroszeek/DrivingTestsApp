@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -213,12 +215,26 @@ fun StatCell(value: String, label: String, modifier: Modifier = Modifier, valueC
     }
 }
 
+/** Rząd statystyk; przy dużej czcionce systemowej po dwie w wierszu, żeby podpisy się nie ucinały. */
+@Composable
+fun StatRow(modifier: Modifier = Modifier, content: @Composable FlowRowScope.() -> Unit) {
+    FlowRow(
+        modifier.fillMaxWidth().padding(top = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        maxItemsInEachRow = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 2 else Int.MAX_VALUE,
+        content = content,
+    )
+}
+
+private const val LARGE_FONT_SCALE = 1.3f
+
 /** Nagłówek karty: limonkowa ikona i tytuł, opcjonalnie coś na końcu wiersza. */
 @Composable
 fun CardHeader(@DrawableRes icon: Int, title: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Icon(painterResource(icon), null, Modifier.size(Sizes.IconSmall), tint = Palette.Accent)
-        Text(title, Modifier.weight(1f), style = AppType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.weight(1f), style = AppType.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
         trailing()
     }
 }

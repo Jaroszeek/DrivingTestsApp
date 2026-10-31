@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -83,6 +84,7 @@ import pl.prawko.prestige.ui.theme.PrestigeTheme
 import pl.prawko.prestige.ui.theme.Shapes
 import pl.prawko.prestige.ui.theme.Sizes
 import pl.prawko.prestige.ui.theme.Spacing
+import pl.prawko.prestige.ui.theme.fitting
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -311,7 +313,8 @@ fun GlassChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
         Text(
             text,
             Modifier
-                .height(Sizes.ChipHeight)
+                // Minimalna wysokość, żeby duża czcionka systemowa nie ucinała liter.
+                .heightIn(min = Sizes.ChipHeight)
                 .clip(Shapes.Pill)
                 .background(fill)
                 .specularEdge(Shapes.Pill)
@@ -405,7 +408,7 @@ fun GlassSegmentedControl(options: List<String>, selectedIndex: Int, onSelect: (
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(option, color = content, style = AppType.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(option, color = content, style = AppType.label, maxLines = 1, autoSize = AppType.label.fitting())
                 }
             }
         }
