@@ -1,12 +1,6 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Reguły R8 dla wersji release. kotlinx.serialization, Retrofit, Room i Hilt mają własne reguły
+# w bibliotekach; tu tylko to, czego biblioteki nie mogą wiedzieć.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Navigation Compose szuka enumów z argumentów tras po pełnej nazwie klasy (Class.forName).
+# Bez tego wersja release wywala się na starcie. Dodaj tu każdy nowy enum użyty w ui/Navigation.kt.
+-keep enum pl.prawko.prestige.domain.model.ExamVariant { *; }

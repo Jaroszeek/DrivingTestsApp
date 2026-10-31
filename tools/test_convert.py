@@ -85,6 +85,18 @@ class ConvertTest(unittest.TestCase):
         raw = (out / "sample" / "questions.json").read_bytes()
         self.assertEqual(manifest["questionsSha256"], hashlib.sha256(raw).hexdigest())
 
+    def test_bezpieczne_nazwy_mediow(self):
+        self.assertEqual(convert.output_media_name("5-9.2021 bis.wmv", "VIDEO"), "5-9.2021_bis.mp4")
+        self.assertEqual(convert.output_media_name("IMG 1(2).jpg", "IMAGE"), "IMG_1_2_.webp")
+
+    def test_podzial_na_wydania(self):
+        out, _ = self.run_convert("--media-release-tag", "media-v7", "--media-per-release", "1")
+        questions = {q["id"]: q for q in json.loads((out / "questions.json").read_text("utf-8"))}
+        # Posortowane nazwy: AK_101.mp4 -> wydanie 1, znak_102.webp -> wydanie 2.
+        self.assertEqual(questions[101]["media"], "media-v7-1/AK_101.mp4")
+        self.assertEqual(questions[102]["media"], "media-v7-2/znak_102.webp")
+        self.assertIsNone(questions[201]["media"])
+
     def test_polecenie_ffmpeg(self):
         cmd = convert.ffmpeg_command(Path("a.wmv"), Path("a.mp4"), "VIDEO")
         for part in ["libx264", "26", "veryfast", "+faststart", "0:a?"]:

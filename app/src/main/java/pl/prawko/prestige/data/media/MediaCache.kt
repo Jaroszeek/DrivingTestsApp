@@ -90,8 +90,9 @@ class MediaCache @Inject constructor(@ApplicationContext private val context: Co
     }
 
     companion object {
-        // ponytail: 1 GB zgodnie ze specyfikacją; pełna paczka offline (ok. 1,8 GB) się w nim nie zmieści.
-        const val MAX_VIDEO_CACHE_BYTES = 1024L * 1024 * 1024
+        // Limit musi być większy niż cała paczka offline (ok. 1,8 GB), inaczej pobrane filmy
+        // zaczęłyby się nawzajem wyrzucać. Bez trybu offline cache i tak rośnie tylko o obejrzane filmy.
+        const val MAX_VIDEO_CACHE_BYTES = 3L * 1024 * 1024 * 1024
     }
 }
 

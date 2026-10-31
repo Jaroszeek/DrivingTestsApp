@@ -6,9 +6,16 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Repozytorium danych na GitHubie. Uzupełnij przed pierwszym wydaniem.
-val githubUser = "GITHUB_USER"
-val dataRepo = "DATA_REPO"
+import java.util.Properties
+
+// Repozytorium danych na GitHubie (publiczne, bo jsDelivr obsługuje tylko publiczne).
+val githubUser = "Jaroszeek"
+val dataRepo = "prawko-prestige-dane"
+
+// Klucz do podpisu wydania. Plik leży obok settings.gradle.kts i nie trafia do gita.
+// Instrukcja: docs/release.md. Bez tego pliku bundleRelease tworzy niepodpisany pakiet.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use(::load) }
 
 android {
     namespace = "pl.prawko.prestige"
@@ -33,8 +40,20 @@ android {
         )
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }

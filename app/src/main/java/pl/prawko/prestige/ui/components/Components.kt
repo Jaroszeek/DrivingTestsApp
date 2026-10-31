@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -56,6 +57,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -187,7 +189,15 @@ fun AnswerCard(
             .background(Brush.verticalGradient(listOf(SurfaceHigh, Surface)))
             .background(tint)
             .border(if (state == AnswerState.Normal) 1.dp else 1.5.dp, border, CardShape)
-            .clickable(interaction, ripple(color = Gold), enabled = enabled, onClick = onClick)
+            // selectable zamiast clickable: TalkBack ogłasza, która odpowiedź jest zaznaczona.
+            .selectable(
+                selected = state == AnswerState.Selected,
+                interactionSource = interaction,
+                indication = ripple(color = Gold),
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .heightIn(min = 64.dp)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         contentAlignment = if (text == null) Alignment.Center else Alignment.CenterStart,

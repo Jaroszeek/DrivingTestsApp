@@ -34,8 +34,14 @@ python tools/convert.py ^
   --out C:\prawko\wynik ^
   --data-version 1 ^
   --base-url-questions https://cdn.jsdelivr.net/gh/USER/REPO@v1 ^
-  --base-url-media https://github.com/USER/REPO/releases/download/media-v1
+  --base-url-media https://github.com/USER/REPO/releases/download/ ^
+  --media-release-tag media-v1
 ```
+
+GitHub przyjmuje najwyżej 1000 plików w jednym wydaniu, a mediów jest około 3000. Dlatego
+`--media-release-tag media-v1` rozkłada je na podfoldery `media-v1-1`, `media-v1-2`, ...
+(po 950 plików), a każdy podfolder trafia do osobnego wydania o tej samej nazwie.
+W `questions.json` pole `media` ma wtedy postać `media-v1-1/plik.mp4`.
 
 (W PowerShell zamiast `^` na końcu linii użyj znaku `` ` ``, albo wpisz wszystko w jednej linii.)
 
@@ -50,7 +56,7 @@ Wynik w `C:\prawko\wynik`:
 |---|---|
 | `questions.json` | wszystkie pytania |
 | `manifest.json` | wersja danych, adresy, suma kontrolna, zasady egzaminu |
-| `media/` | filmy `.mp4` i zdjęcia `.webp` |
+| `media/` | podfoldery `media-v1-1`, `media-v1-2`, ... z filmami `.mp4` i zdjęciami `.webp` |
 | `sample/` | 40 pytań do testów lokalnych (opcjonalnie skopiuj do `app/src/debug/assets/sample/`) |
 
 Na końcu skrypt wypisuje raport: ile pytań, ile pominiętych wierszy, brakujące media.
@@ -77,34 +83,16 @@ nigdy nie wskaże na nowe pytania o innej sumie kontrolnej.
 
 ## 5. Wrzucenie mediów do GitHub Releases
 
-Utwórz wydanie (release) o nazwie z adresu `--base-url-media`:
+Każdy podfolder z `wynik/media` to jedno wydanie (release) o tej samej nazwie.
+Skrypt tworzy brakujące wydania i wgrywa tylko pliki, których jeszcze tam nie ma,
+więc po przerwie wystarczy uruchomić go ponownie. W Git Bash, w folderze projektu:
 
 ```
-gh release create media-v1 --repo USER/REPO --title "Media v1" --notes "Filmy i zdjęcia do pytań"
+tools/upload_media.sh USER/REPO C:/prawko/wynik/media media-v1
 ```
 
-Wgraj pliki w paczkach po 500 (Git Bash):
-
-```
-cd /c/prawko/wynik/media
-ls | split -l 500 - /c/prawko/paczka_
-for f in /c/prawko/paczka_*; do gh release upload media-v1 $(cat "$f") --repo USER/REPO --clobber; done
-```
-
-To samo w PowerShell:
-
-```
-Set-Location C:\prawko\wynik\media
-$files = Get-ChildItem -File | ForEach-Object Name
-for ($i = 0; $i -lt $files.Count; $i += 500) {
-  $end = [Math]::Min($i + 499, $files.Count - 1)
-  gh release upload media-v1 $files[$i..$end] --repo USER/REPO --clobber
-}
-```
-
-`--clobber` pozwala bezpiecznie powtórzyć wgrywanie, gdy coś się przerwie.
-Jeśli GitHub odrzuci kolejne pliki z powodu limitu załączników w jednym wydaniu, przenieś media
-na inny hosting (np. Cloudflare R2) i zmień tylko `mediaBaseUrl` w `manifest.json`. Aplikacji nie trzeba aktualizować.
+Jeśli kiedyś zechcesz zmienić hosting (np. na Cloudflare R2), zachowaj układ podfolderów
+i zmień tylko `mediaBaseUrl` w `manifest.json`. Aplikacji nie trzeba aktualizować.
 
 ## 6. Sprawdzenie, że wszystko działa
 
@@ -112,8 +100,8 @@ Otwórz w przeglądarce (albo `curl -I adres`):
 
 1. `https://cdn.jsdelivr.net/gh/USER/REPO@main/manifest.json` powinien pokazać manifest.
 2. `https://cdn.jsdelivr.net/gh/USER/REPO@v1/questions.json` powinien pokazać pytania.
-3. `https://github.com/USER/REPO/releases/download/media-v1/NAZWA_PLIKU` powinien pobrać film albo zdjęcie
-   (nazwę weź z folderu `wynik/media`).
+3. `https://github.com/USER/REPO/releases/download/media-v1-1/NAZWA_PLIKU` powinien pobrać film albo zdjęcie
+   (nazwę weź z folderu `wynik/media/media-v1-1`).
 
 Potem w aplikacji: Ustawienia, „Synchronizuj teraz”. W wersji debug wyłącz najpierw przełącznik
 „Dane testowe z pakietu (debug)”.
@@ -121,8 +109,8 @@ Potem w aplikacji: Ustawienia, „Synchronizuj teraz”. W wersji debug wyłącz
 ## 7. Aktualizacja danych (nowa baza z ministerstwa)
 
 1. Uruchom konwersję z kolejnym numerem: `--data-version 2` i `--base-url-questions .../REPO@v2`.
-   Jeśli media się nie zmieniły, zostaw `--base-url-media` bez zmian. Jeśli się zmieniły,
-   utwórz wydanie `media-v2` i podaj jego adres.
+   Jeśli media się nie zmieniły, zostaw `--media-release-tag media-v1` i nie wgrywaj ich ponownie.
+   Jeśli się zmieniły, podaj `--media-release-tag media-v2` i wgraj nowe wydania jak w punkcie 5.
 2. Skopiuj nowy `questions.json`, zrób commit, `git tag v2`, `git push origin v2`.
 3. Skopiuj nowy `manifest.json`, commit i `git push`.
 4. Wymuś odświeżenie manifestu w jsDelivr (inaczej aplikacje zobaczą zmianę dopiero po kilku godzinach):

@@ -18,6 +18,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -97,7 +98,23 @@ def media_kind(name: str) -> str | None:
 
 
 def output_media_name(name: str, kind: str) -> str:
-    return Path(name).stem + (".mp4" if kind == "VIDEO" else ".webp")
+    # Tylko bezpieczne znaki: GitHub zamienia spacje w nazwach plików wydania na kropki,
+    # a spacja w adresie i tak wymagałaby kodowania. „5-9.2021 bis.wmv” -> „5-9.2021_bis.mp4”.
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).stem)
+    return stem + (".mp4" if kind == "VIDEO" else ".webp")
+
+
+def split_into_releases(questions: list[dict], tag: str, per_release: int) -> None:
+    """
+    GitHub przyjmuje najwyżej 1000 plików w jednym wydaniu, więc media rozkładamy na wydania
+    tag-1, tag-2, ... Pole media dostaje postać „tag-1/plik.mp4”, a mediaBaseUrl wskazuje
+    na .../releases/download/, więc aplikacja nadal skleja adres jako mediaBaseUrl + media.
+    """
+    names = sorted({q["media"] for q in questions if q["media"]})
+    folder = {name: f"{tag}-{i // per_release + 1}" for i, name in enumerate(names)}
+    for q in questions:
+        if q["media"]:
+            q["media"] = f"{folder[q['media']]}/{q['media']}"
 
 
 def parse_row(row: tuple, cols: dict[str, int]) -> tuple[dict | None, str | None]:
@@ -192,6 +209,7 @@ def convert_one(src: Path, dst: Path, kind: str) -> str | None:
     if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
         return None
     tmp = dst.with_name(dst.stem + ".tmp" + dst.suffix)
+    dst.parent.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(ffmpeg_command(src, tmp, kind), capture_output=True, text=True)
     if result.returncode != 0:
         tmp.unlink(missing_ok=True)
@@ -304,6 +322,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--min-app-version", type=int, default=1)
     p.add_argument("--base-url-questions", required=True, help="adres folderu z questions.json")
     p.add_argument("--base-url-media", required=True, help="adres folderu z mediami")
+    p.add_argument("--media-release-tag", default="",
+                   help="np. media-v1: media w podfolderach media-v1-1, media-v1-2, ... (po jednym na wydanie GitHub);"
+                        " wtedy --base-url-media to https://github.com/USER/REPO/releases/download/")
+    p.add_argument("--media-per-release", type=int, default=950, help="maks. plików w jednym wydaniu (GitHub: 1000)")
     return p.parse_args(argv)
 
 
@@ -312,6 +334,8 @@ def run(argv: list[str] | None = None) -> str:
     allowed = {c.strip().upper() for c in args.category_filter.split(",") if c.strip()} or None
     questions, skipped = read_questions(args.xlsx)
     questions = filter_categories(questions, allowed)
+    if args.media_release_tag:
+        split_into_releases(questions, args.media_release_tag, args.media_per_release)
     out_media = args.out / "media"
     missing, errors = convert_media(questions, args.media, out_media) if args.media else ([], [])
 
@@ -329,6 +353,7 @@ def run(argv: list[str] | None = None) -> str:
     for q in sample:
         src = out_media / q["media"] if q["media"] else None
         if src and src.exists():
+            (sample_dir / "media" / q["media"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, sample_dir / "media" / q["media"])
             sample_bytes += src.stat().st_size
     write_json(sample_dir / "manifest.json", build_manifest(sample_raw, args, math.ceil(sample_bytes / 1024 / 1024)))

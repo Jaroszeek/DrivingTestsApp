@@ -333,8 +333,10 @@ fun SettingsContent(
             Text(stringResource(R.string.settings_reset), style = MaterialTheme.typography.titleMedium, color = Wrong)
         }
 
+        // Źródło pytań: wymóg licencji gov.pl (uznanie autorstwa) i zasad Sklepu Play.
         Text(
-            stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME),
+            stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME) + "\n" +
+                stringResource(R.string.settings_source),
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary,
             modifier = Modifier.padding(4.dp, 4.dp, 4.dp, 24.dp),

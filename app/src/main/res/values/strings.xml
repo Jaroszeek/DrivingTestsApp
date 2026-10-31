@@ -15,6 +15,7 @@
     <string name="answer_yes">TAK</string>
     <string name="answer_no">NIE</string>
     <string name="km_value">%1$d\u00A0km</string>
+    <string name="km_unit">km</string>
     <string name="percent_value">%1$d%%</string>
     <string name="go_home">Ekran główny</string>
 
@@ -153,5 +154,6 @@
     <string name="settings_reset_text">Usuniesz wszystkie wyniki egzaminów i rekordy trasy. Tego nie da się cofnąć.</string>
     <string name="settings_reset_confirm">Resetuj</string>
     <string name="settings_app_version">Wersja aplikacji %1$s</string>
+    <string name="settings_source">Pytania, zdjęcia i filmy pochodzą z bazy pytań egzaminacyjnych Ministerstwa Infrastruktury (gov.pl). Aplikacja nie jest powiązana z Ministerstwem ani z żadnym urzędem.</string>
     <string name="settings_debug_local">Dane testowe z pakietu (debug)</string>
 </resources>

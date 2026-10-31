@@ -20,7 +20,7 @@ Właściciel projektu nie jest zawodowym programistą. Pisz czytelny kod z krót
 
 Kotlin, Jetpack Compose, Material 3, jedna `MainActivity`, Navigation Compose z bezpiecznymi typami tras (kotlinx.serialization).
 
-`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`. Uwaga: Sklep Play od 31 sierpnia 2026 wymaga targetSdk 36 dla nowych aplikacji i aktualizacji. Nie obniżaj tej wartości.
+`compileSdk = 37` (wymagają tego aktualne biblioteki AndroidX), `targetSdk = 36`, `minSdk = 26`. Uwaga: Sklep Play od 31 sierpnia 2026 wymaga targetSdk 36 dla nowych aplikacji i aktualizacji. Nie obniżaj tej wartości.
 
 Gradle w Kotlin DSL z Version Catalog (`gradle/libs.versions.toml`). Wszystkie wersje bibliotek tylko w katalogu, nigdy na sztywno w `build.gradle.kts`. Używaj najnowszych stabilnych wersji dostępnych w chwili tworzenia projektu.
 
@@ -72,10 +72,10 @@ Zasady:
 
 ## Dane w chmurze (GitHub)
 
-Dane nie są w APK. Repozytorium danych na GitHubie: `{GITHUB_USER}/{DATA_REPO}` (do uzupełnienia przez właściciela). Adres manifestu trzymaj w `BuildConfig.MANIFEST_URL`, ustawianym w `build.gradle.kts`:
+Dane nie są w APK. Repozytorium danych na GitHubie: `Jaroszeek/prawko-prestige-dane` (publiczne). Adres manifestu trzymaj w `BuildConfig.MANIFEST_URL`, ustawianym w `build.gradle.kts`:
 
 ```
-https://cdn.jsdelivr.net/gh/{GITHUB_USER}/{DATA_REPO}@main/manifest.json
+https://cdn.jsdelivr.net/gh/Jaroszeek/prawko-prestige-dane@main/manifest.json
 ```
 
 ### manifest.json
@@ -133,7 +133,7 @@ Tablica obiektów:
 
 ### Media
 
-ExoPlayer z `CacheDataSource` na `SimpleCache` (limit 1 GB, `LeastRecentlyUsedCacheEvictor`). Coil z cache dyskowym. Podczas egzaminu i trasy pobieraj z wyprzedzeniem media dwóch następnych pytań. W ustawieniach: „Pobierz wszystko do trybu offline” (WorkManager, pasek postępu, rozmiar z `offlinePackSizeMb`) oraz „Wyczyść pamięć podręczną”.
+ExoPlayer z `CacheDataSource` na `SimpleCache` (limit 3 GB, `LeastRecentlyUsedCacheEvictor`; limit musi mieścić całą paczkę offline). Coil z cache dyskowym. Podczas egzaminu i trasy pobieraj z wyprzedzeniem media dwóch następnych pytań. W ustawieniach: „Pobierz wszystko do trybu offline” (WorkManager, pasek postępu, rozmiar z `offlinePackSizeMb`) oraz „Wyczyść pamięć podręczną”.
 
 Jeśli medium nie da się pobrać, pokaż w miejscu mediów przycisk ponowienia. Licznik czasu pytania startuje dopiero po załadowaniu mediów albo po wyborze „Pomiń media” po 2 nieudanych próbach.
 

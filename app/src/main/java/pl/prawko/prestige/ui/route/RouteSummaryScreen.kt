@@ -55,7 +55,12 @@ fun RouteSummaryScreen(summary: Screen.RouteSummary, onAgain: () -> Unit, onHome
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = 96.sp, lineHeight = 100.sp),
                 color = GoldLight,
             )
-            Text(" km", style = MaterialTheme.typography.headlineMedium, color = Gold, modifier = Modifier.padding(bottom = 16.dp))
+            Text(
+                stringResource(R.string.km_unit),
+                style = MaterialTheme.typography.headlineMedium,
+                color = Gold,
+                modifier = Modifier.padding(start = 8.dp, bottom = 16.dp),
+            )
         }
         if (summary.newRecord) NewRecordBadge()
         GoldCard(Modifier.fillMaxWidth()) {

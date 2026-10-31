@@ -212,7 +212,12 @@ private fun KmCounter(km: Int, plusOne: Boolean, modifier: Modifier = Modifier) 
         ) { value ->
             Text(value.toString(), style = MaterialTheme.typography.displayMedium, color = GoldLight)
         }
-        Text(" km", style = MaterialTheme.typography.headlineSmall, color = Gold, modifier = Modifier.padding(bottom = 8.dp))
+        Text(
+            stringResource(R.string.km_unit),
+            style = MaterialTheme.typography.headlineSmall,
+            color = Gold,
+            modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
+        )
         PlusKm(plusOne)
     }
 }
