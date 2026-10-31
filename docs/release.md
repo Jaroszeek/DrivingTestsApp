@@ -76,20 +76,22 @@ WORD ani żadnym innym urzędem.
 (Zdanie o źródle i braku powiązań z urzędem jest wymagane przez zasady Google Play dla aplikacji
 korzystających z informacji publicznych. Nie usuwaj go.)
 
-## 4. Zrzuty ekranu do zrobienia
+## 4. Zrzuty ekranu (gotowe w `docs/sklep/`)
 
-Telefon, pionowo, minimum 2, najlepiej 6 do 8. Zrób je na emulatorze z prawdziwymi danymi
-(nie z danymi testowymi, na których film pokazuje przypadkową osobę):
+Telefon, pionowo, 1080 x 2400, z prawdziwymi danymi i czystym paskiem stanu (tryb demo):
 
-1. Ekran główny z wynikami.
-2. Wybór wariantu egzaminu.
-3. Pytanie podstawowe z filmem i złotym przyciskiem Start.
-4. Pytanie specjalistyczne z zaznaczoną odpowiedzią.
-5. Wynik egzaminu z pierścieniem punktów (najlepiej zdany).
-6. Przegląd odpowiedzi.
-7. Nieskończona trasa po poprawnej odpowiedzi (+1 km, seria).
-8. Podsumowanie trasy z rekordem.
+1. `1_ekran_glowny.png`: ekran główny z wynikami.
+2. `2_warianty.png`: wybór wariantu egzaminu.
+3. `3_film_start.png`: pytanie podstawowe z filmem i limonkowym przyciskiem Start.
+4. `4_specjalistyczne.png`: pytanie specjalistyczne z zaznaczoną odpowiedzią.
+5. `5_wynik.png`: zdany egzamin, 73 z 74 pkt.
+6. `6_przeglad_lista.png` albo `6b_przeglad_szczegol.png`: przegląd odpowiedzi
+   (Sklep Play przyjmuje maksymalnie 8 zrzutów, więc wybierz jeden z tych dwóch).
+7. `7_trasa.png`: nieskończona trasa po poprawnej odpowiedzi (+1 km, seria).
+8. `8_koniec_trasy.png`: podsumowanie trasy z nowym rekordem.
 
+Przy nowych zrzutach unikaj pytań, w których film lub zdjęcie ma znak wodny firmy innej niż PWPW
+(np. „Zdamy.to”, „Liwona”); w sklepie wygląda to jak cudza marka.
 Zrzut z emulatora: `adb exec-out screencap -p > zrzut1.png`.
 Grafika „feature graphic” 1024 x 500: limonkowa kierownica z ikony na tle `#0A0B0E` i nazwa w Instrument Serif.
 
