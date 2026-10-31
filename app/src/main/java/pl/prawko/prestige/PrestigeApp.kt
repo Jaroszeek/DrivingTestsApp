@@ -7,6 +7,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
 import okio.Path.Companion.toOkioPath
@@ -28,6 +29,9 @@ class PrestigeApp : Application(), Configuration.Provider, SingletonImageLoader.
     }
 
     override fun newImageLoader(context: PlatformContext) = ImageLoader.Builder(context)
+        // Pobieranie z sieci dodane jawnie. Samo wykrywanie modułu (ServiceLoader) nie przeżywa R8
+        // w wersji release i zdjęcia z GitHuba się nie wczytywały.
+        .components { add(OkHttpNetworkFetcherFactory()) }
         .diskCache {
             DiskCache.Builder()
                 .directory(context.cacheDir.resolve("images").toOkioPath())

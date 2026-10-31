@@ -120,7 +120,7 @@ class SyncRepositoryTest {
         override fun count(category: String, type: String): Flow<Int> = flowOf(0)
         override suspend fun byIds(ids: List<Int>) = emptyList<QuestionWithCategories>()
         override fun categories(): Flow<List<String>> = flowOf(emptyList())
-        override suspend fun allMedia() = emptyList<MediaRow>()
+        override suspend fun allMedia(category: String) = emptyList<MediaRow>()
         override fun metaFlow(): Flow<MetaEntity?> = MutableStateFlow(metaValue)
     }
 }

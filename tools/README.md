@@ -91,6 +91,9 @@ więc po przerwie wystarczy uruchomić go ponownie. W Git Bash, w folderze proje
 tools/upload_media.sh USER/REPO C:/prawko/wynik/media media-v1
 ```
 
+GitHub ogranicza liczbę wgrywanych plików na godzinę. Jeśli skrypt skończy się błędem
+`HTTP 403: API rate limit exceeded`, odczekaj godzinę i uruchom go ponownie.
+
 Jeśli kiedyś zechcesz zmienić hosting (np. na Cloudflare R2), zachowaj układ podfolderów
 i zmień tylko `mediaBaseUrl` w `manifest.json`. Aplikacji nie trzeba aktualizować.
 

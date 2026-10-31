@@ -31,8 +31,10 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import pl.prawko.prestige.data.local.QuestionDao
+import pl.prawko.prestige.domain.repository.SettingsRepository
 import pl.prawko.prestige.domain.model.MediaType
 import java.io.File
 import javax.inject.Inject
@@ -96,20 +98,21 @@ class MediaCache @Inject constructor(@ApplicationContext private val context: Co
     }
 }
 
-/** „Pobierz wszystko do trybu offline”: przechodzi po wszystkich mediach z bazy. */
+/** „Pobierz wszystko do trybu offline”: przechodzi po mediach pytań z kategorii wybranej w ustawieniach. */
 @HiltWorker
 class OfflineWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val dao: QuestionDao,
     private val media: MediaCache,
+    private val settings: SettingsRepository,
 ) : CoroutineWorker(context, params) {
 
     // ponytail: bez usługi pierwszoplanowej; po 10 min system przerywa pracę, a WorkManager ją wznawia
     // (pobrane pliki są pomijane). Dodaj setForeground, jeśli pobieranie ma iść bez przerw.
     override suspend fun doWork(): Result {
         val base = dao.meta()?.mediaBaseUrl ?: return Result.failure()
-        val items = dao.allMedia()
+        val items = dao.allMedia(settings.settings.first().category)
         var failed = 0
         items.forEachIndexed { i, item ->
             setProgress(workDataOf(KEY_DONE to i, KEY_TOTAL to items.size))

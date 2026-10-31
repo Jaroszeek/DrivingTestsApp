@@ -100,8 +100,11 @@ interface QuestionDao {
     @Query("SELECT DISTINCT category FROM question_categories ORDER BY category")
     fun categories(): Flow<List<String>>
 
-    @Query("SELECT DISTINCT media, mediaType FROM questions WHERE media IS NOT NULL")
-    suspend fun allMedia(): List<MediaRow>
+    @Query(
+        "SELECT DISTINCT q.media, q.mediaType FROM questions q JOIN question_categories c ON c.questionId = q.id " +
+            "WHERE c.category = :category AND q.media IS NOT NULL",
+    )
+    suspend fun allMedia(category: String): List<MediaRow>
 
     @Query("SELECT * FROM meta WHERE id = 0")
     fun metaFlow(): Flow<MetaEntity?>

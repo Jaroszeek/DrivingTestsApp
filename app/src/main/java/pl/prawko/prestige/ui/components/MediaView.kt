@@ -62,7 +62,7 @@ val LocalMediaCache = staticCompositionLocalOf<MediaCache?> { null }
 
 /**
  * Media pytania: 16:9, zaokrąglenie 20 dp.
- * Film nie startuje sam: odtwarza się, gdy [play] = true; [showStart] pokazuje złoty przycisk Start.
+ * Film nie startuje sam: odtwarza się, gdy [play] = true; [showStart] pokazuje złoty przycisk Start (tylko przy filmie).
  * Po 2 nieudanych próbach pojawia się „Pomiń media”, które wywołuje [onSkip].
  */
 @Composable
@@ -119,7 +119,8 @@ fun MediaView(
                     }
                 }
                 if (!loaded) Shimmer()
-                if (loaded && showStart) StartButton(onStart)
+                // Start tylko przy filmie: zdjęcia nie mają czego odtwarzać.
+                if (loaded && showStart && type == MediaType.VIDEO) StartButton(onStart)
             }
         }
     }
