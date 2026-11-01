@@ -147,13 +147,13 @@ private fun VideoPlayer(url: String, play: Boolean, onLoaded: () -> Unit, onEnde
         }
     }
     // Bez kontrolek: odtwarzanie steruje wyłącznie parametr play.
+    // Po końcu filmu zostaje ostatnia klatka; od początku dopiero przy ponownym Start (trasa bez licznika).
     LaunchedEffect(player, play) {
         if (play) {
             if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
             player.play()
         } else {
             player.pause()
-            player.seekTo(0)
         }
     }
     AndroidView(
