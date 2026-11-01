@@ -129,7 +129,8 @@ fun RouteContent(
         ) { question ->
             val current = question.id == q.id
             val scroll = rememberScrollState()
-            val explanation = question.explanation?.takeIf { current && state.answer != null }
+            // Wyjaśnienie tylko po złej odpowiedzi; dobra przechodzi dalej bez niego.
+            val explanation = question.explanation?.takeIf { current && state.answer != null && !state.answeredCorrectly }
             // Po odpowiedzi przewijamy do wyjaśnienia, żeby było widać je bez szukania.
             LaunchedEffect(explanation) { if (explanation != null) scroll.animateScrollTo(scroll.maxValue) }
             Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {

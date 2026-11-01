@@ -122,7 +122,7 @@ Tablica obiektów:
 
 `type`: `BASIC` (odpowiedź `T` lub `N`) albo `SPECIALIST` (`answers` to obiekt `{"A": "...", "B": "...", "C": "..."}`, `correct` to `A`, `B` lub `C`). `mediaType`: `IMAGE`, `VIDEO` albo `null`.
 
-Opcjonalne pole `explanation`: 1 do 3 zdań, dlaczego poprawna odpowiedź jest poprawna. Oficjalna baza MI nie ma wyjaśnień; zostały wygenerowane przez AI (na razie tylko kategoria B) i leżą w `tools/explanations.json`, skąd `convert.py` dołącza je do `questions.json`. Właściciel zatwierdził tę funkcję. Wyjaśnienie widać po odpowiedzi w trasie i w przeglądzie egzaminu, nigdy w trakcie egzaminu.
+Opcjonalne pole `explanation`: 1 do 3 zdań, dlaczego poprawna odpowiedź jest poprawna. Oficjalna baza MI nie ma wyjaśnień; zostały wygenerowane przez AI (na razie tylko kategoria B) i leżą w `tools/explanations.json`, skąd `convert.py` dołącza je do `questions.json`. Właściciel zatwierdził tę funkcję. Wyjaśnienie widać po złej odpowiedzi w trasie i w przeglądzie egzaminu, nigdy w trakcie egzaminu.
 
 ### Zasady synchronizacji
 
@@ -161,7 +161,7 @@ Wybór puli: podstawowe albo specjalistyczne (z kategorii z ustawień).
 
 Losowanie metodą worka (`ShuffleBag`): potasuj wszystkie ID z puli, podawaj po kolei, po wyczerpaniu potasuj od nowa, pilnując, by pierwsze pytanie nowego worka nie było ostatnim z poprzedniego. Stan worka (lista ID i indeks) trzymaj w DataStore osobno dla każdej puli i kategorii, żeby po zamknięciu aplikacji można było kontynuować.
 
-Po odpowiedzi natychmiast pokaż, czy była poprawna, podświetl poprawną odpowiedź i pokaż kartę „Wyjaśnienie”, jeśli pytanie je ma. Przejście dalej przyciskiem albo automatycznie po 1,5 s przy poprawnej odpowiedzi (ustawienie, domyślnie włączone).
+Po odpowiedzi natychmiast pokaż, czy była poprawna, podświetl poprawną odpowiedź, a po złej odpowiedzi pokaż kartę „Wyjaśnienie”, jeśli pytanie je ma. Przejście dalej przyciskiem albo automatycznie po 1,5 s przy poprawnej odpowiedzi (ustawienie, domyślnie włączone).
 
 Motyw drogi: poprawna odpowiedź = +1 km, licznik serii, zła odpowiedź zeruje serię. Licznik czasu włączany przełącznikiem przed startem (domyślnie wyłączony; gdy włączony, te same czasy co na egzaminie).
 
