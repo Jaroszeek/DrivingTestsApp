@@ -326,7 +326,17 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    help="np. media-v1: media w podfolderach media-v1-1, media-v1-2, ... (po jednym na wydanie GitHub);"
                         " wtedy --base-url-media to https://github.com/USER/REPO/releases/download/")
     p.add_argument("--media-per-release", type=int, default=950, help="maks. plików w jednym wydaniu (GitHub: 1000)")
+    p.add_argument("--explanations", type=Path, default=Path(__file__).with_name("explanations.json"),
+                   help="wyjaśnienia {\"id\": \"tekst\"}; pytania bez wpisu nie mają wyjaśnienia")
     return p.parse_args(argv)
+
+
+def add_explanations(questions: list[dict], path: Path) -> None:
+    """Wyjaśnienia nie są w arkuszu MI, tylko w osobnym pliku, więc przetrwają ponowną konwersję."""
+    texts = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for q in questions:
+        if str(q["id"]) in texts:
+            q["explanation"] = texts[str(q["id"])]
 
 
 def run(argv: list[str] | None = None) -> str:
@@ -334,6 +344,7 @@ def run(argv: list[str] | None = None) -> str:
     allowed = {c.strip().upper() for c in args.category_filter.split(",") if c.strip()} or None
     questions, skipped = read_questions(args.xlsx)
     questions = filter_categories(questions, allowed)
+    add_explanations(questions, args.explanations)
     if args.media_release_tag:
         split_into_releases(questions, args.media_release_tag, args.media_per_release)
     out_media = args.out / "media"

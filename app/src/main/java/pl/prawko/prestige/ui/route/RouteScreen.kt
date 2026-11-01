@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import pl.prawko.prestige.domain.model.QuestionType
 import pl.prawko.prestige.ui.Screen
 import pl.prawko.prestige.ui.components.AnswerState
 import pl.prawko.prestige.ui.components.EmptyText
+import pl.prawko.prestige.ui.components.ExplanationCard
 import pl.prawko.prestige.ui.components.GlassButton
 import pl.prawko.prestige.ui.components.GlassButtonStyle
 import pl.prawko.prestige.ui.components.GlassDialog
@@ -126,7 +128,11 @@ fun RouteContent(
             label = "routeQuestion",
         ) { question ->
             val current = question.id == q.id
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            val scroll = rememberScrollState()
+            val explanation = question.explanation?.takeIf { current && state.answer != null }
+            // Po odpowiedzi przewijamy do wyjaśnienia, żeby było widać je bez szukania.
+            LaunchedEffect(explanation) { if (explanation != null) scroll.animateScrollTo(scroll.maxValue) }
+            Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
                 QuestionBody(
                     question = question,
                     stateOf = { key -> answerState(key, question, if (current) state.answer else null) },
@@ -137,6 +143,7 @@ fun RouteContent(
                     enabled = current && state.answer == null,
                     media = { RouteMedia(question, state, current, onReady, onMediaReady, onVideoEnded, onMediaSkipped) },
                 )
+                if (explanation != null) ExplanationCard(explanation)
             }
         }
         // Stała wysokość, żeby pytanie nie skakało, gdy pojawia się werdykt.

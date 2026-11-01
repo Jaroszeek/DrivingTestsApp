@@ -47,6 +47,7 @@ import pl.prawko.prestige.domain.model.ReviewItem
 import pl.prawko.prestige.domain.repository.StatsRepository
 import pl.prawko.prestige.ui.components.AnswerState
 import pl.prawko.prestige.ui.components.EmptyText
+import pl.prawko.prestige.ui.components.ExplanationCard
 import pl.prawko.prestige.ui.components.GlassButton
 import pl.prawko.prestige.ui.components.GlassButtonStyle
 import pl.prawko.prestige.ui.components.GlassCard
@@ -233,5 +234,6 @@ private fun ReviewDetail(item: ReviewItem, number: Int, onBack: () -> Unit) {
                 Text(stringResource(R.string.review_correct_answer, correct), color = Palette.TextSecondary, style = AppType.body)
             }
         }
+        q.explanation?.let { ExplanationCard(it) }
     }
 }

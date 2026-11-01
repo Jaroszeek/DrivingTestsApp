@@ -239,6 +239,15 @@ fun CardHeader(@DrawableRes icon: Int, title: String, modifier: Modifier = Modif
     }
 }
 
+/** Wyjaśnienie odpowiedzi (trasa po odpowiedzi, przegląd egzaminu). */
+@Composable
+fun ExplanationCard(text: String, modifier: Modifier = Modifier) {
+    GlassCard(modifier.fillMaxWidth()) {
+        CardHeader(R.drawable.ic_lightbulb, stringResource(R.string.explanation_title))
+        Text(text, style = AppType.body, color = Palette.TextSecondary)
+    }
+}
+
 /** Przewijana kolumna ekranu z marginesami i odstępami z design systemu. */
 @Composable
 fun ScreenColumn(

@@ -13,6 +13,8 @@ import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "questions")
@@ -27,7 +29,13 @@ data class QuestionEntity(
     val points: Int,
     val media: String?,
     val mediaType: String?,
+    val explanation: String? = null,
 )
+
+/** Wersja 2 dodała kolumnę z wyjaśnieniem; wyniki egzaminów zostają nietknięte. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE questions ADD COLUMN explanation TEXT")
+}
 
 /** Kategorie w osobnej tabeli z indeksem, żeby filtrowanie było szybkie. */
 @Entity(
@@ -173,7 +181,7 @@ interface ResultDao {
         QuestionEntity::class, QuestionCategoryEntity::class, MetaEntity::class,
         ExamResultEntity::class, ExamAnswerEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

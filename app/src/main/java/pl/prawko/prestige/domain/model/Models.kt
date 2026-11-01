@@ -21,6 +21,8 @@ data class Question(
     val categories: List<String>,
     val mediaUrl: String? = null,
     val mediaType: MediaType? = null,
+    /** Dlaczego poprawna odpowiedź jest poprawna; pokazywane po odpowiedzi w trasie i w przeglądzie. */
+    val explanation: String? = null,
 ) {
     val hasVideo get() = mediaType == MediaType.VIDEO && mediaUrl != null
 }

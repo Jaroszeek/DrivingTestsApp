@@ -1,8 +1,8 @@
 {
-  "dataVersion": 1,
+  "dataVersion": 2,
   "minAppVersion": 1,
   "questionsUrl": "asset://sample/questions.json",
-  "questionsSha256": "79c6d571251cfa756b585f1aa7c3b0797d769ccbbe6ae14a73b61282952f3f2e",
+  "questionsSha256": "08ea8e76955845c10d0d895c3cdae51ff2fc7b6edb912648dca090f023a9d816",
   "mediaBaseUrl": "asset://sample/media/",
   "offlinePackSizeMb": 1,
   "examConfig": {

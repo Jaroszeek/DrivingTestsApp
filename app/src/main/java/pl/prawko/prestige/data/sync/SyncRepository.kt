@@ -119,4 +119,5 @@ private fun QuestionDto.toEntity() = QuestionEntity(
     points = points,
     media = media,
     mediaType = mediaType,
+    explanation = explanation,
 )

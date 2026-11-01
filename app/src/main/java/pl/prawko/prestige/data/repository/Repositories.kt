@@ -71,6 +71,7 @@ private fun QuestionWithCategories.toDomain(baseUrl: String): Question {
         categories = categories.map { it.category },
         mediaUrl = q.media?.takeIf { it.isNotBlank() }?.let { baseUrl + it },
         mediaType = MediaType.entries.firstOrNull { it.name == q.mediaType },
+        explanation = q.explanation?.takeIf { it.isNotBlank() },
     )
 }
 

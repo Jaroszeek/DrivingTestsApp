@@ -56,6 +56,7 @@ data class QuestionDto(
     val categories: List<String>,
     val media: String? = null,
     val mediaType: String? = null,
+    val explanation: String? = null,
 )
 
 fun ExamConfigDto?.toDomain(): ExamConfig {

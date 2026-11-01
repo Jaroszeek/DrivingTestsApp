@@ -111,6 +111,7 @@
     <string name="review_no_answer">Brak odpowiedzi</string>
     <string name="review_correct_answer">Poprawna odpowiedź: %1$s</string>
     <string name="review_question">Pytanie %1$d</string>
+    <string name="explanation_title">Wyjaśnienie</string>
     <string name="review_empty">Brak błędnych odpowiedzi. Gratulacje!</string>
 
     <!-- Trasa -->
