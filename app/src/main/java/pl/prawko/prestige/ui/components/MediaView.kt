@@ -55,6 +55,7 @@ val LocalMediaCache = staticCompositionLocalOf<MediaCache?> { null }
 /**
  * Media pytania: 16:9, zaokrąglenie 20 dp.
  * Film nie startuje sam: odtwarza się, gdy [play] = true; [showStart] pokazuje limonkowy przycisk Start (tylko przy filmie).
+ * Przed pierwszym odtworzeniem film jest zasłonięty, a po końcu zostaje na ostatniej klatce.
  * Po 2 nieudanych próbach pojawia się „Pomiń media”, które wywołuje [onSkip].
  */
 @Composable
@@ -74,6 +75,8 @@ fun MediaView(
     var failed by remember(url) { mutableStateOf(false) }
     var loaded by remember(url) { mutableStateOf(false) }
     var skipped by remember(url) { mutableStateOf(false) }
+    var played by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(url, play) { if (play) played = true }
     val ready by rememberUpdatedState(onReady)
     val ended by rememberUpdatedState(onEnded)
     val skip by rememberUpdatedState(onSkip)
@@ -113,7 +116,19 @@ fun MediaView(
                 }
                 if (!loaded) Shimmer()
                 // Start tylko przy filmie: zdjęcia nie mają czego odtwarzać.
-                if (loaded && showStart && type == MediaType.VIDEO) StartButton(onStart)
+                if (loaded && type == MediaType.VIDEO) {
+                    // Zasłona, żeby przed Start nie dało się podejrzeć sytuacji z filmu.
+                    if (!played) Box(Modifier.fillMaxSize().background(Palette.Surface))
+                    if (showStart) {
+                        GlassButton(
+                            stringResource(R.string.media_start),
+                            onStart,
+                            // Ponowny Start stoi w rogu, żeby nie zasłaniać ostatniej klatki.
+                            if (played) Modifier.align(Alignment.BottomEnd).padding(Spacing.s) else Modifier,
+                            icon = R.drawable.ic_play_arrow,
+                        )
+                    }
+                }
             }
         }
     }
@@ -160,13 +175,6 @@ private fun VideoPlayer(url: String, play: Boolean, onLoaded: () -> Unit, onEnde
         factory = { TextureView(it).also(player::setVideoTextureView) },
         modifier = Modifier.fillMaxSize(),
     )
-}
-
-@Composable
-private fun StartButton(onClick: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Palette.Scrim), contentAlignment = Alignment.Center) {
-        GlassButton(stringResource(R.string.media_start), onClick, icon = R.drawable.ic_play_arrow)
-    }
 }
 
 @Composable

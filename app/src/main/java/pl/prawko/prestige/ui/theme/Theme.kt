@@ -27,7 +27,6 @@ object Palette {
     /** Delikatny połysk w górnej części karty. */
     val Sheen = Color.White.copy(alpha = 0.07f)
     val Shadow = Color.Black.copy(alpha = 0.45f)
-    val Scrim = Color.Black.copy(alpha = 0.55f)
 
     val TextPrimary = Color(0xFFF2F4F7)
     val TextSecondary = Color(0xFFA8AEBA)

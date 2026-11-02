@@ -198,7 +198,7 @@ Komponenty (`ui/components/Glass.kt` i `Components.kt`):
 5. `AnswerCard`: wybrana ma pełne limonkowe wypełnienie; po rozstrzygnięciu (trasa, przegląd) zielona albo czerwona krawędź 1,5 dp i lekkie tło w tym kolorze.
 6. `TimerBar`: pasek 4 dp w kolorze `Accent`, płynnie maleje, w ostatnich 5 s przechodzi w `Danger`.
 7. `ResultRing`: pierścień wyniku z rosnącym łukiem i odliczaną liczbą punktów.
-8. `MediaView`: media na pełną szerokość, zaokrąglenie 20 dp, 16:9, nad treścią pytania; przy filmie limonkowy przycisk „Start” na środku.
+8. `MediaView`: media na pełną szerokość, zaokrąglenie 20 dp, 16:9, nad treścią pytania; przy filmie limonkowy przycisk „Start” na środku. Przed pierwszym odtworzeniem film jest całkowicie zasłonięty, a po końcu zatrzymuje się na ostatniej klatce (ponowny „Start”, gdzie wolno powtarzać, stoi w rogu).
 
 Ruch: przejścia między pytaniami slide + fade (300 ms), animowany licznik kilometrów, sprężynujące zmniejszenie kart i przycisków przy naciśnięciu. Wibracje (`HapticFeedbackType`) przy zatwierdzeniu odpowiedzi, wyłączane w ustawieniach.
 
