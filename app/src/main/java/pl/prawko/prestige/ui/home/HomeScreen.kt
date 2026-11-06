@@ -1,17 +1,24 @@
 package pl.prawko.prestige.ui.home
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -24,43 +31,84 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import pl.prawko.prestige.BuildConfig
 import pl.prawko.prestige.R
-import pl.prawko.prestige.domain.model.ExamConfig
 import pl.prawko.prestige.domain.model.ExamStats
 import pl.prawko.prestige.domain.model.ExamVariant
 import pl.prawko.prestige.domain.model.QuestionType
+import pl.prawko.prestige.domain.model.RoutePool
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
 import pl.prawko.prestige.domain.repository.StatsRepository
-import pl.prawko.prestige.ui.components.ButtonRow
+import pl.prawko.prestige.ui.base.QuestionBaseScreen
 import pl.prawko.prestige.ui.components.CardHeader
-import pl.prawko.prestige.ui.components.GlassButton
-import pl.prawko.prestige.ui.components.GlassButtonStyle
 import pl.prawko.prestige.ui.components.GlassCard
 import pl.prawko.prestige.ui.components.GlassIconButton
+import pl.prawko.prestige.ui.components.GlassNavBar
+import pl.prawko.prestige.ui.components.GlassNavItem
+import pl.prawko.prestige.ui.components.GlassProgressRing
+import pl.prawko.prestige.ui.components.LocalNavBarClearance
 import pl.prawko.prestige.ui.components.ScreenColumn
 import pl.prawko.prestige.ui.components.ScreenTitle
 import pl.prawko.prestige.ui.components.StatCell
 import pl.prawko.prestige.ui.components.StatRow
+import pl.prawko.prestige.ui.exam.ExamSetupScreen
+import pl.prawko.prestige.ui.route.RouteSetupScreen
+import pl.prawko.prestige.ui.route.title
 import pl.prawko.prestige.ui.theme.AppType
 import pl.prawko.prestige.ui.theme.Palette
 import pl.prawko.prestige.ui.theme.PrestigeTheme
+import pl.prawko.prestige.ui.theme.Sizes
 import pl.prawko.prestige.ui.theme.Spacing
-import java.time.LocalTime
 import javax.inject.Inject
 
-data class HomeUiState(
-    val category: String = "B",
-    val stats: ExamStats = ExamStats(0, 0, null),
-    val routeRecord: Int = 0,
-    val updateRequired: Boolean = false,
-    val config: ExamConfig = ExamConfig.DEFAULT,
+private val Tabs = listOf(
+    GlassNavItem(R.string.nav_exam, R.drawable.ic_exam),
+    GlassNavItem(R.string.nav_route, R.drawable.ic_road),
+    GlassNavItem(R.string.nav_stats, R.drawable.ic_monitoring),
+    GlassNavItem(R.string.nav_base, R.drawable.ic_menu_book),
 )
+
+/** Ekran główny: cztery zakładki pod pływającym paskiem nawigacji. */
+@Composable
+fun HomeScreen(
+    onExam: (ExamVariant) -> Unit,
+    onRoute: (RoutePool, Boolean) -> Unit,
+    onSettings: () -> Unit,
+    onQuestion: (Int) -> Unit,
+) {
+    // Wybrana zakładka przetrwa wejście w egzamin albo trasę i powrót.
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // „Wstecz” na innej zakładce wraca najpierw do egzaminu, dopiero potem zamyka aplikację.
+    BackHandler(enabled = tab != 0) { tab = 0 }
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalNavBarClearance provides Sizes.NavBarHeight + Sizes.NavBarGap * 2) {
+            Crossfade(tab, label = "tab") { t ->
+                when (t) {
+                    0 -> ExamSetupScreen(onExam)
+                    1 -> RouteSetupScreen(onRoute)
+                    2 -> StatsScreen(onSettings)
+                    else -> QuestionBaseScreen(onQuestion)
+                }
+            }
+        }
+        GlassNavBar(Tabs, tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+data class StatsUiState(
+    val category: String = "B",
+    val exams: ExamStats = ExamStats(0, 0, null),
+    /** Pytania z dobrą ostatnią odpowiedzią i wszystkie pytania kategorii. */
+    val passed: Int = 0,
+    val total: Int = 0,
+    val records: Map<RoutePool, Int> = emptyMap(),
+) {
+    val passedPercent get() = if (total == 0) 0 else passed * 100 / total
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class StatsViewModel @Inject constructor(
     settings: SettingsRepository,
     stats: StatsRepository,
     questions: QuestionRepository,
@@ -68,108 +116,77 @@ class HomeViewModel @Inject constructor(
     val state = settings.settings.flatMapLatest { s ->
         combine(
             stats.stats(),
-            settings.record(QuestionType.BASIC, s.category),
-            settings.record(QuestionType.SPECIALIST, s.category),
-            questions.dataInfo(),
-            questions.examConfig(),
-        ) { st, basic, spec, info, config ->
-            HomeUiState(s.category, st, maxOf(basic, spec), info.minAppVersion > BuildConfig.VERSION_CODE, config)
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+            stats.passedCount(s.category),
+            combine(QuestionType.entries.map { questions.count(s.category, it) }) { it.sum() },
+            combine(RoutePool.entries.map { settings.record(it, s.category) }) { RoutePool.entries.zip(it).toMap() },
+        ) { exams, passed, total, records -> StatsUiState(s.category, exams, passed, total, records) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 }
 
+/** Zakładka „Statystyki”, z ustawieniami pod ikoną w rogu. */
 @Composable
-fun HomeScreen(
-    onExam: (ExamVariant) -> Unit,
-    onExamSetup: () -> Unit,
-    onRoute: () -> Unit,
-    onSettings: () -> Unit,
-    vm: HomeViewModel = hiltViewModel(),
-) {
+fun StatsScreen(onSettings: () -> Unit, vm: StatsViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    HomeContent(state, onExam, onExamSetup, onRoute, onSettings)
+    StatsContent(state, onSettings)
 }
 
 @Composable
-fun HomeContent(
-    state: HomeUiState,
-    onExam: (ExamVariant) -> Unit,
-    onExamSetup: () -> Unit,
-    onRoute: () -> Unit,
-    onSettings: () -> Unit,
-) {
+fun StatsContent(state: StatsUiState, onSettings: () -> Unit) {
     ScreenColumn {
-        // Powitanie zależne od pory dnia, jak w GymTrackerze.
-        val evening = remember { LocalTime.now().hour !in 5..17 }
         Row(Modifier.padding(top = Spacing.xl), verticalAlignment = Alignment.Top) {
             ScreenTitle(
-                stringResource(if (evening) R.string.home_greeting_evening else R.string.home_greeting_day),
+                stringResource(R.string.stats_title),
                 Modifier.weight(1f),
                 subtitle = stringResource(R.string.home_subtitle, state.category),
+                small = true,
             )
             GlassIconButton(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
         }
-        if (state.updateRequired) {
-            GlassCard(Modifier.fillMaxWidth()) {
-                CardHeader(R.drawable.ic_sync, stringResource(R.string.update_title))
-                Hint(stringResource(R.string.update_banner))
+        PassedCard(state)
+        ExamsCard(state.exams)
+        GlassCard(Modifier.fillMaxWidth()) {
+            CardHeader(R.drawable.ic_road, stringResource(R.string.stats_records_title))
+            StatRow {
+                for (pool in RoutePool.entries) {
+                    StatCell(stringResource(R.string.km_value, state.records[pool] ?: 0), stringResource(pool.title), Modifier.weight(1f))
+                }
             }
         }
-        ExamCard(state.config, onExam, onExamSetup)
-        RouteCard(state.routeRecord, onRoute)
-        StatsCard(state.stats)
     }
 }
 
 @Composable
-private fun ExamCard(config: ExamConfig, onExam: (ExamVariant) -> Unit, onExamSetup: () -> Unit) {
-    val full = config.variant(ExamVariant.FULL)
+private fun PassedCard(state: StatsUiState) {
     GlassCard(Modifier.fillMaxWidth()) {
-        CardHeader(R.drawable.ic_exam, stringResource(R.string.home_exam_title))
-        Text(stringResource(R.string.variant_full), style = AppType.headline)
-        Text(
-            stringResource(
-                R.string.home_exam_meta,
-                pluralStringResource(R.plurals.questions, full.questionCount, full.questionCount),
-                config.totalTimeSeconds / 60,
-                full.passPoints,
-            ),
-            color = Palette.TextSecondary,
-            style = AppType.label,
-        )
-        ButtonRow {
-            GlassButton(stringResource(R.string.start), { onExam(ExamVariant.FULL) }, icon = R.drawable.ic_play_arrow)
-            GlassButton(stringResource(R.string.home_exam_other), onExamSetup, style = GlassButtonStyle.Secondary)
+        CardHeader(R.drawable.ic_check, stringResource(R.string.stats_passed_title))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
+            GlassProgressRing(state.passedPercent / 100f, Modifier.size(Sizes.SmallRing), strokeWidth = Sizes.SmallRingStroke) {
+                Text(stringResource(R.string.percent_value, state.passedPercent), style = AppType.label)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                // Liczba i „z 2135” na wspólnej linii bazowej.
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text("${state.passed}", Modifier.alignByBaseline(), color = Palette.Accent, style = AppType.numberXL)
+                    Text(stringResource(R.string.stats_passed_of, state.total), Modifier.alignByBaseline(), style = AppType.title)
+                }
+                Text(stringResource(R.string.stats_passed_hint), color = Palette.TextSecondary, style = AppType.bodySmall)
+            }
         }
     }
 }
 
 @Composable
-private fun RouteCard(record: Int, onRoute: () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth(), onClick = onRoute) {
-        CardHeader(R.drawable.ic_road, stringResource(R.string.home_route_title))
-        // Liczba i jednostka na wspólnej linii bazowej.
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text("$record", Modifier.alignByBaseline(), color = Palette.Accent, style = AppType.numberXL)
-            Text(stringResource(R.string.km_unit), Modifier.alignByBaseline(), style = AppType.title)
-        }
-        Hint(stringResource(if (record > 0) R.string.home_route_record else R.string.home_route_subtitle))
-        ButtonRow { GlassButton(stringResource(R.string.route_start), onRoute, icon = R.drawable.ic_play_arrow) }
-    }
-}
-
-@Composable
-private fun StatsCard(stats: ExamStats) {
+private fun ExamsCard(exams: ExamStats) {
     GlassCard(Modifier.fillMaxWidth()) {
-        CardHeader(R.drawable.ic_trophy, stringResource(R.string.home_stats_title))
-        if (stats.examCount == 0) {
-            Hint(stringResource(R.string.home_stats_empty))
+        CardHeader(R.drawable.ic_trophy, stringResource(R.string.stats_exams_title))
+        if (exams.examCount == 0) {
+            Text(stringResource(R.string.home_stats_empty), color = Palette.TextSecondary, style = AppType.bodySmall)
         } else {
             StatRow {
-                StatCell(stats.examCount.toString(), stringResource(R.string.stat_exams), Modifier.weight(1f))
-                StatCell(stringResource(R.string.percent_value, stats.passedPercent), stringResource(R.string.stat_passed), Modifier.weight(1f))
+                StatCell(exams.examCount.toString(), stringResource(R.string.stat_exams), Modifier.weight(1f))
+                StatCell(stringResource(R.string.percent_value, exams.passedPercent), stringResource(R.string.stat_passed), Modifier.weight(1f))
                 StatCell(
-                    stats.last?.let { stringResource(R.string.points_of, it.points, it.maxPoints) } ?: "",
+                    exams.last?.let { stringResource(R.string.points_of, it.points, it.maxPoints) } ?: "",
                     stringResource(R.string.stat_last),
                     Modifier.weight(1.3f),
                 )
@@ -178,15 +195,11 @@ private fun StatsCard(stats: ExamStats) {
     }
 }
 
-@Composable
-private fun Hint(text: String) {
-    Text(text, color = Palette.TextSecondary, style = AppType.bodySmall)
-}
-
 @Preview(widthDp = 380, heightDp = 860)
 @Composable
-private fun HomePreview() = PrestigeTheme {
-    Column {
-        HomeContent(HomeUiState(stats = ExamStats(12, 9, null), routeRecord = 42), {}, {}, {}, {})
-    }
+private fun StatsPreview() = PrestigeTheme {
+    StatsContent(
+        StatsUiState(exams = ExamStats(12, 9, null), passed = 812, total = 2135, records = mapOf(RoutePool.BASIC to 42)),
+        onSettings = {},
+    )
 }

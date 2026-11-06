@@ -82,15 +82,15 @@ class ExamResultViewModel @Inject constructor(savedState: SavedStateHandle, stat
 }
 
 @Composable
-fun ExamResultScreen(onReview: () -> Unit, onNewExam: () -> Unit, onHome: () -> Unit, vm: ExamResultViewModel = hiltViewModel()) {
+fun ExamResultScreen(onReview: () -> Unit, onDone: () -> Unit, vm: ExamResultViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    BackHandler(onBack = onHome)
+    BackHandler(onBack = onDone)
     val result = state.result ?: return
-    ExamResultContent(result, onReview, onNewExam, onHome)
+    ExamResultContent(result, onReview, onDone)
 }
 
 @Composable
-fun ExamResultContent(result: ExamResult, onReview: () -> Unit, onNewExam: () -> Unit, onHome: () -> Unit) {
+fun ExamResultContent(result: ExamResult, onReview: () -> Unit, onNewExam: () -> Unit) {
     ScreenColumn(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             stringResource(if (result.passed) R.string.result_passed else R.string.result_failed),
@@ -113,7 +113,6 @@ fun ExamResultContent(result: ExamResult, onReview: () -> Unit, onNewExam: () ->
         Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             GlassButton(stringResource(R.string.result_review), onReview, Modifier.fillMaxWidth())
             GlassButton(stringResource(R.string.result_new_exam), onNewExam, Modifier.fillMaxWidth(), GlassButtonStyle.Secondary)
-            GlassButton(stringResource(R.string.go_home), onHome, Modifier.fillMaxWidth(), GlassButtonStyle.Ghost)
         }
     }
 }

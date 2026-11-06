@@ -23,31 +23,40 @@ import pl.prawko.prestige.domain.engine.testPool
 import pl.prawko.prestige.domain.model.AppSettings
 import pl.prawko.prestige.domain.model.DataInfo
 import pl.prawko.prestige.domain.model.ExamConfig
+import pl.prawko.prestige.domain.model.ExamResult
+import pl.prawko.prestige.domain.model.ExamStats
+import pl.prawko.prestige.domain.model.ExamVariant
 import pl.prawko.prestige.domain.model.Question
 import pl.prawko.prestige.domain.model.QuestionType
+import pl.prawko.prestige.domain.model.ReviewItem
+import pl.prawko.prestige.domain.model.RoutePool
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
+import pl.prawko.prestige.domain.repository.StatsRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RouteViewModelTest {
     private val dispatcher = StandardTestDispatcher()
-    private val pool = testPool(perWeight = 3).filter { it.type == QuestionType.BASIC }
+    private val pool = testPool(perWeight = 3)
     private lateinit var settings: FakeSettings
+    private lateinit var stats: FakeStats
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         settings = FakeSettings()
+        stats = FakeStats()
     }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = RouteViewModel(
+    private fun viewModel(routePool: RoutePool = RoutePool.BASIC) = RouteViewModel(
         // Trasa z bezpiecznym typem: argumenty pod nazwami pól klasy Screen.Route.
-        SavedStateHandle(mapOf("pool" to QuestionType.BASIC.name, "timer" to false)),
+        SavedStateHandle(mapOf("pool" to routePool.name, "timer" to false)),
         FakeQuestions(pool),
         settings,
+        stats,
     )
 
     @Test
@@ -79,7 +88,7 @@ class RouteViewModelTest {
 
     @Test
     fun `nowy rekord trafia do DataStore i podsumowania`() = runTest(dispatcher) {
-        settings.records[QuestionType.BASIC] = 1
+        settings.records[RoutePool.BASIC] = 1
         val vm = viewModel()
         advanceUntilIdle()
         repeat(2) {
@@ -88,7 +97,7 @@ class RouteViewModelTest {
             vm.onNext()
             advanceUntilIdle()
         }
-        assertEquals(2, settings.records[QuestionType.BASIC])
+        assertEquals(2, settings.records[RoutePool.BASIC])
         val summary = vm.summary()
         assertEquals(2, summary.km)
         assertEquals(2, summary.record)
@@ -99,11 +108,22 @@ class RouteViewModelTest {
     fun `worek zapisuje stan po kazdym pytaniu`() = runTest(dispatcher) {
         val vm = viewModel()
         advanceUntilIdle()
-        assertEquals(1, settings.bags[QuestionType.BASIC]?.index)
+        assertEquals(1, settings.bags[RoutePool.BASIC]?.index)
         vm.onAnswer("T")
         vm.onNext()
         advanceUntilIdle()
-        assertEquals(2, settings.bags[QuestionType.BASIC]?.index)
+        assertEquals(2, settings.bags[RoutePool.BASIC]?.index)
+    }
+
+    @Test
+    fun `mieszana pula bierze oba rodzaje i zapisuje postep`() = runTest(dispatcher) {
+        val vm = viewModel(RoutePool.MIXED)
+        advanceUntilIdle()
+        assertEquals(pool.size, vm.state.value.lapSize)
+        val q = vm.state.value.question!!
+        vm.onAnswer(q.correct)
+        advanceUntilIdle()
+        assertEquals(mapOf(q.id to true), stats.progress)
     }
 
     private class FakeQuestions(private val pool: List<Question>) : QuestionRepository {
@@ -119,8 +139,8 @@ class RouteViewModelTest {
 
     private class FakeSettings : SettingsRepository {
         val state = MutableStateFlow(AppSettings(autoAdvance = false))
-        val bags = mutableMapOf<QuestionType, BagState>()
-        val records = mutableMapOf<QuestionType, Int>()
+        val bags = mutableMapOf<RoutePool, BagState>()
+        val records = mutableMapOf<RoutePool, Int>()
 
         override val settings: Flow<AppSettings> = state
         override suspend fun setCategory(category: String) {}
@@ -128,14 +148,29 @@ class RouteViewModelTest {
         override suspend fun setAutoAdvance(enabled: Boolean) {}
         override suspend fun setRouteTimer(enabled: Boolean) {}
         override suspend fun setDebugLocalData(enabled: Boolean) {}
-        override suspend fun bag(pool: QuestionType, category: String) = bags[pool]
-        override fun bagFlow(pool: QuestionType, category: String) = state.map { bags[pool] }
-        override suspend fun saveBag(pool: QuestionType, category: String, state: BagState) { bags[pool] = state }
+        override suspend fun bag(pool: RoutePool, category: String) = bags[pool]
+        override fun bagFlow(pool: RoutePool, category: String) = state.map { bags[pool] }
+        override suspend fun saveBag(pool: RoutePool, category: String, state: BagState) { bags[pool] = state }
         override suspend fun clearBags(category: String) = bags.clear()
-        override fun record(pool: QuestionType, category: String) = flowOf(records[pool] ?: 0)
-        override suspend fun saveRecord(pool: QuestionType, category: String, km: Int) {
+        override fun record(pool: RoutePool, category: String) = flowOf(records[pool] ?: 0)
+        override suspend fun saveRecord(pool: RoutePool, category: String, km: Int) {
             if (km > (records[pool] ?: 0)) records[pool] = km
         }
         override suspend fun clearRecords() = records.clear()
+    }
+
+    /** Statystyki egzaminów nie są tu potrzebne, liczy się tylko zapis postępu. */
+    private class FakeStats : StatsRepository {
+        val progress = mutableMapOf<Int, Boolean>()
+        override suspend fun saveExam(
+            variant: ExamVariant, category: String, questions: List<Question>,
+            answers: Map<Int, String>, passPoints: Int, durationSeconds: Int,
+        ) = 0L
+        override fun stats() = flowOf(ExamStats(0, 0, null))
+        override suspend fun result(id: Long): ExamResult? = null
+        override suspend fun review(id: Long) = emptyList<ReviewItem>()
+        override suspend fun saveProgress(questionId: Int, correct: Boolean) { progress[questionId] = correct }
+        override fun passedCount(category: String) = flowOf(progress.values.count { it })
+        override suspend fun reset() = progress.clear()
     }
 }

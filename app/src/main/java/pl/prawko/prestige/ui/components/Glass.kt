@@ -2,6 +2,7 @@ package pl.prawko.prestige.ui.components
 
 import android.provider.Settings
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -18,6 +19,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +44,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -53,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,11 +73,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -108,9 +124,9 @@ private fun DrawScope.drawSheen() = drawRect(Brush.verticalGradient(0f to Palett
 
 /** Sprężynujące zmniejszenie przy naciśnięciu; wartość czytaj w graphicsLayer. */
 @Composable
-fun rememberPressScale(interaction: InteractionSource): State<Float> {
+fun rememberPressScale(interaction: InteractionSource, pressedScale: Float = Motion.PRESSED_SCALE): State<Float> {
     val pressed by interaction.collectIsPressedAsState()
-    return animateFloatAsState(if (pressed) Motion.PRESSED_SCALE else 1f, Motion.Press, label = "pressScale")
+    return animateFloatAsState(if (pressed) pressedScale else 1f, Motion.Press, label = "pressScale")
 }
 
 /** Tło całej aplikacji: prawie czarne, z 3 powoli dryfującymi plamami zorzy. */
@@ -361,6 +377,9 @@ private class LiquidSpan(start: Float, end: Float) {
     val start get() = startEdge.value
     val end get() = endEdge.value
 
+    /** Względne rozciągnięcie: 0 w spoczynku, rośnie w ruchu. */
+    fun stretch(restLength: Float) = ((end - start) / restLength - 1f).coerceAtLeast(0f)
+
     suspend fun animateTo(start: Float, end: Float) = coroutineScope {
         val forward = start > startEdge.value
         launch { startEdge.animateTo(start, if (forward) Motion.LiquidTrailing else Motion.LiquidLeading) }
@@ -483,6 +502,121 @@ fun GlassProgressRing(
         },
         contentAlignment = Alignment.Center,
         content = content,
+    )
+}
+
+/** Pozycja dolnego paska nawigacji. */
+@Immutable
+data class GlassNavItem(@param:StringRes val label: Int, @param:DrawableRes val icon: Int)
+
+/**
+ * Pływająca szklana „wyspa” z nawigacją, przeniesiona z GymTrackera (bez rozmycia tła).
+ * Wskaźnik w kształcie kropli przy zmianie zakładki rozciąga się w stronę ruchu i sprężynuje z powrotem.
+ */
+@Composable
+fun GlassNavBar(items: List<GlassNavItem>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
+    val droplet = remember { LiquidSpan(selectedIndex.toFloat(), selectedIndex + 1f) }
+    LaunchedEffect(selectedIndex) { droplet.animateTo(selectedIndex.toFloat(), selectedIndex + 1f) }
+    GlassSurface(
+        modifier
+            .windowInsetsPadding(
+                WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+            )
+            .padding(horizontal = Sizes.NavBarMargin, vertical = Sizes.NavBarGap)
+            .widthIn(max = Sizes.NavBarMaxWidth)
+            .fillMaxWidth()
+            .height(Sizes.NavBarHeight),
+        shape = Shapes.Pill,
+    ) {
+        Row(Modifier.fillMaxSize().drawBehind { drawDroplet(droplet, items.size) }.selectableGroup()) {
+            items.forEachIndexed { index, item ->
+                NavItem(item, selected = index == selectedIndex, Modifier.weight(1f)) {
+                    if (index != selectedIndex) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onSelect(index)
+                }
+            }
+        }
+    }
+}
+
+private const val DROPLET_SQUASH = 0.18f
+private const val DROPLET_STROKE_ALPHA = 0.35f
+
+private fun DrawScope.drawDroplet(droplet: LiquidSpan, count: Int) {
+    val slot = size.width / count
+    val inset = 6.dp.toPx()
+    val left = droplet.start * slot + inset
+    val right = droplet.end * slot - inset
+    // Rozciągnięta kropla trochę się spłaszcza, jak ciecz.
+    val height = (size.height - inset * 2) * (1f - DROPLET_SQUASH * droplet.stretch(1f).coerceAtMost(1f))
+    val topLeft = Offset(left, (size.height - height) / 2)
+    val dropletSize = Size(right - left, height)
+    val radius = CornerRadius(height / 2)
+    drawRoundRect(Palette.Accent.copy(alpha = Alphas.ACCENT_WASH), topLeft, dropletSize, radius)
+    drawRoundRect(Palette.Accent.copy(alpha = DROPLET_STROKE_ALPHA), topLeft, dropletSize, radius, style = Stroke(Sizes.Hairline.toPx()))
+}
+
+@Composable
+private fun NavItem(item: GlassNavItem, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction, Motion.NAV_PRESSED_SCALE)
+    val tint by animateColorAsState(if (selected) Palette.TextPrimary else Palette.TextSecondary, label = "navTint")
+    Column(
+        modifier
+            .fillMaxHeight()
+            .selectable(selected, interaction, indication = null, role = Role.Tab, onClick = onClick)
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(painterResource(item.icon), null, Modifier.size(Sizes.Icon), tint = tint)
+        Text(
+            stringResource(item.label),
+            color = tint,
+            style = AppType.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = AppType.labelSmall.fitting(),
+        )
+    }
+}
+
+/** Pole wyszukiwania w kształcie pigułki, z ikoną lupy i przyciskiem czyszczenia. */
+@Composable
+fun GlassSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
+    val focus = LocalFocusManager.current
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        textStyle = AppType.body.copy(color = Palette.TextPrimary),
+        singleLine = true,
+        cursorBrush = SolidColor(Palette.Accent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+        decorationBox = { field ->
+            Row(
+                Modifier
+                    .heightIn(min = Sizes.MinTouch)
+                    .clip(Shapes.Pill)
+                    .background(Palette.SurfaceRaised)
+                    .specularEdge(Shapes.Pill)
+                    .padding(start = Spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                Icon(painterResource(R.drawable.ic_search), null, Modifier.size(Sizes.IconSmall), tint = Palette.TextSecondary)
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(placeholder, style = AppType.body, color = Palette.TextTertiary, maxLines = 1)
+                    field()
+                }
+                if (value.isNotEmpty()) GlassIconButton(R.drawable.ic_close, stringResource(R.string.search_clear), { onValueChange("") })
+            }
+        },
     )
 }
 

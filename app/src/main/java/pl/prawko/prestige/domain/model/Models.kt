@@ -4,6 +4,13 @@ import kotlinx.serialization.Serializable
 
 enum class QuestionType { BASIC, SPECIALIST }
 
+/** Pula nieskończonej trasy; MIXED łączy pytania podstawowe i specjalistyczne. */
+enum class RoutePool(val types: List<QuestionType>) {
+    BASIC(listOf(QuestionType.BASIC)),
+    SPECIALIST(listOf(QuestionType.SPECIALIST)),
+    MIXED(QuestionType.entries),
+}
+
 enum class MediaType { IMAGE, VIDEO }
 
 /**

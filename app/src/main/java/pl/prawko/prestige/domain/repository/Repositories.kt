@@ -11,6 +11,7 @@ import pl.prawko.prestige.domain.model.ExamVariant
 import pl.prawko.prestige.domain.model.Question
 import pl.prawko.prestige.domain.model.QuestionType
 import pl.prawko.prestige.domain.model.ReviewItem
+import pl.prawko.prestige.domain.model.RoutePool
 
 interface QuestionRepository {
     fun hasData(): Flow<Boolean>
@@ -36,6 +37,10 @@ interface StatsRepository {
     fun stats(): Flow<ExamStats>
     suspend fun result(id: Long): ExamResult?
     suspend fun review(id: Long): List<ReviewItem>
+    /** Zapisuje, czy ostatnia odpowiedź na pytanie (egzamin albo trasa) była dobra. */
+    suspend fun saveProgress(questionId: Int, correct: Boolean)
+    /** Ile pytań z kategorii ma dobrą ostatnią odpowiedź. */
+    fun passedCount(category: String): Flow<Int>
     suspend fun reset()
 }
 
@@ -47,12 +52,12 @@ interface SettingsRepository {
     suspend fun setRouteTimer(enabled: Boolean)
     suspend fun setDebugLocalData(enabled: Boolean)
 
-    suspend fun bag(pool: QuestionType, category: String): BagState?
-    fun bagFlow(pool: QuestionType, category: String): Flow<BagState?>
-    suspend fun saveBag(pool: QuestionType, category: String, state: BagState)
+    suspend fun bag(pool: RoutePool, category: String): BagState?
+    fun bagFlow(pool: RoutePool, category: String): Flow<BagState?>
+    suspend fun saveBag(pool: RoutePool, category: String, state: BagState)
     suspend fun clearBags(category: String)
 
-    fun record(pool: QuestionType, category: String): Flow<Int>
-    suspend fun saveRecord(pool: QuestionType, category: String, km: Int)
+    fun record(pool: RoutePool, category: String): Flow<Int>
+    suspend fun saveRecord(pool: RoutePool, category: String, km: Int)
     suspend fun clearRecords()
 }

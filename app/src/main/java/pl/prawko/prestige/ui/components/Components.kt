@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -248,6 +249,9 @@ fun ExplanationCard(text: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** Wolne miejsce pod treścią na pływający pasek nawigacji (0, gdy paska nie ma). */
+val LocalNavBarClearance = compositionLocalOf { 0.dp }
+
 /** Przewijana kolumna ekranu z marginesami i odstępami z design systemu. */
 @Composable
 fun ScreenColumn(
@@ -261,6 +265,8 @@ fun ScreenColumn(
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
+            // Treść przewija się pod pasek nawigacji, ale ostatnia karta da się wysunąć nad niego.
+            .padding(bottom = LocalNavBarClearance.current)
             .padding(horizontal = Spacing.xl, vertical = Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
         horizontalAlignment = horizontalAlignment,

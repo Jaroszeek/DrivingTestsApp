@@ -36,11 +36,17 @@ object Sizes {
     val DialogMaxWidth = 360.dp
     val ResultRing = 220.dp
     val RingStroke = 12.dp
+    val SmallRing = 88.dp
+    val SmallRingStroke = 8.dp
     val TimerBar = 4.dp
     val AnswerBadge = 36.dp
     val NumberBadge = 32.dp
     val CardShadow = 20.dp
     val FloatingShadow = 32.dp
+    val NavBarHeight = 64.dp
+    val NavBarMaxWidth = 400.dp
+    val NavBarMargin = 16.dp
+    val NavBarGap = 12.dp
 }
 
 object Alphas {
@@ -58,5 +64,6 @@ object Motion {
     val LiquidTrailing = spring<Float>(dampingRatio = 0.8f, stiffness = 260f)
 
     const val PRESSED_SCALE = 0.96f
+    const val NAV_PRESSED_SCALE = 0.88f
     const val AURORA_PERIOD_MILLIS = 75_000L
 }

@@ -8,7 +8,6 @@
     <string name="cancel">Anuluj</string>
     <string name="confirm">Potwierdź</string>
     <string name="retry">Ponów</string>
-    <string name="start">Start</string>
     <string name="points_short">%1$d\u00A0pkt</string>
     <string name="points_max">z %1$d\u00A0pkt</string>
     <string name="points_of">%1$d z %2$d\u00A0pkt</string>
@@ -38,23 +37,32 @@
     <string name="debug_use_sample">Użyj danych testowych</string>
 
     <!-- Ekran główny -->
-    <string name="home_greeting_day">Dzień dobry</string>
-    <string name="home_greeting_evening">Dobry wieczór</string>
     <string name="home_subtitle">Kategoria %1$s</string>
-    <string name="home_exam_title">Egzamin</string>
-    <string name="home_exam_meta">%1$s · %2$d\u00A0min · zdajesz od %3$d\u00A0pkt</string>
-    <string name="home_exam_other">Inny wariant</string>
-    <string name="home_route_title">Nieskończona trasa</string>
-    <string name="home_route_record">Twój rekord jednej trasy. Każda dobra odpowiedź to kolejny kilometr.</string>
-    <string name="home_route_subtitle">Pytania bez końca. Każda dobra odpowiedź to kolejny kilometr.</string>
-    <string name="home_stats_title">Twoje wyniki</string>
     <string name="home_stats_empty">Rozwiąż pierwszy egzamin, a tutaj pojawią się Twoje statystyki.</string>
     <string name="stat_exams">Egzaminy</string>
     <string name="stat_record">Rekord</string>
     <string name="stat_passed">Zdane</string>
     <string name="stat_last">Ostatni wynik</string>
     <string name="update_title">Nowa wersja</string>
-    <string name="update_banner">Dostępna jest nowa wersja aplikacji. Zaktualizuj ją w Sklepie Play, aby korzystać z najnowszej bazy pytań.</string>
+    <string name="update_banner">Dostępna jest nowa wersja aplikacji. Pobierz ją, aby korzystać z najnowszej bazy pytań.</string>
+    <string name="nav_exam">Egzamin</string>
+    <string name="nav_route">Trasa</string>
+    <string name="nav_stats">Statystyki</string>
+    <string name="nav_base">Baza</string>
+    <string name="pool_mixed">Mieszane</string>
+    <string name="stats_title">Statystyki</string>
+    <string name="stats_passed_title">Zaliczone pytania</string>
+    <string name="stats_passed_of">z %1$d</string>
+    <string name="stats_passed_hint">Pytania, na które ostatnia odpowiedź na egzaminie albo w trasie była dobra.</string>
+    <string name="stats_exams_title">Wyniki egzaminów</string>
+    <string name="stats_records_title">Rekordy trasy</string>
+    <string name="search_clear">Wyczyść</string>
+    <string name="base_title">Baza pytań</string>
+    <string name="base_search">Szukaj w treści albo po numerze</string>
+    <string name="base_filter_all">Wszystkie</string>
+    <string name="base_empty">Żadne pytanie nie pasuje do wyszukiwania.</string>
+    <string name="base_item_meta">Nr %1$d · %2$s</string>
+    <string name="base_question_title">Pytanie nr %1$d</string>
     <string name="settings">Ustawienia</string>
 
     <!-- Wybór egzaminu -->

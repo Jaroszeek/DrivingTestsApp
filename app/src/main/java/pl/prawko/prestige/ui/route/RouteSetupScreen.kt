@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.prawko.prestige.R
-import pl.prawko.prestige.domain.model.QuestionType
+import pl.prawko.prestige.domain.model.RoutePool
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
 import pl.prawko.prestige.ui.components.CardHeader
@@ -32,7 +32,7 @@ import pl.prawko.prestige.ui.components.GlassCard
 import pl.prawko.prestige.ui.components.GlassSegmentedControl
 import pl.prawko.prestige.ui.components.GlassSwitchRow
 import pl.prawko.prestige.ui.components.ScreenColumn
-import pl.prawko.prestige.ui.components.TopBar
+import pl.prawko.prestige.ui.components.ScreenTitle
 import pl.prawko.prestige.ui.theme.AppType
 import pl.prawko.prestige.ui.theme.Palette
 import pl.prawko.prestige.ui.theme.Spacing
@@ -41,8 +41,8 @@ import javax.inject.Inject
 data class PoolInfo(val count: Int = 0, val record: Int = 0, val lapLeft: Int = 0, val lapSize: Int = 0)
 
 data class RouteSetupUiState(
-    val pools: Map<QuestionType, PoolInfo> = emptyMap(),
-    val selected: QuestionType = QuestionType.BASIC,
+    val pools: Map<RoutePool, PoolInfo> = emptyMap(),
+    val selected: RoutePool = RoutePool.BASIC,
     val timer: Boolean = false,
 )
 
@@ -52,12 +52,12 @@ class RouteSetupViewModel @Inject constructor(
     private val questions: QuestionRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
-    private val selected = MutableStateFlow(QuestionType.BASIC)
+    private val selected = MutableStateFlow(RoutePool.BASIC)
 
-    private fun pool(type: QuestionType, category: String) = combine(
-        questions.count(category, type),
-        settings.record(type, category),
-        settings.bagFlow(type, category),
+    private fun pool(pool: RoutePool, category: String) = combine(
+        combine(pool.types.map { questions.count(category, it) }) { it.sum() },
+        settings.record(pool, category),
+        settings.bagFlow(pool, category),
     ) { count, record, bag ->
         // Okrążenie w trakcie: worek zaczęty, ale jeszcze nie skończony.
         val inProgress = bag != null && bag.index in 1 until bag.ids.size
@@ -65,36 +65,37 @@ class RouteSetupViewModel @Inject constructor(
     }
 
     val state = settings.settings.flatMapLatest { s ->
-        combine(pool(QuestionType.BASIC, s.category), pool(QuestionType.SPECIALIST, s.category), selected) { basic, spec, sel ->
-            RouteSetupUiState(mapOf(QuestionType.BASIC to basic, QuestionType.SPECIALIST to spec), sel, s.routeTimer)
-        }
+        combine(
+            combine(RoutePool.entries.map { pool(it, s.category) }) { RoutePool.entries.zip(it).toMap() },
+            selected,
+        ) { pools, sel -> RouteSetupUiState(pools, sel, s.routeTimer) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RouteSetupUiState())
 
-    fun select(type: QuestionType) { selected.value = type }
+    fun select(pool: RoutePool) { selected.value = pool }
     fun setTimer(enabled: Boolean) { viewModelScope.launch { settings.setRouteTimer(enabled) } }
 }
 
+/** Zakładka „Trasa”: wybór puli i licznika czasu. */
 @Composable
-fun RouteSetupScreen(onBack: () -> Unit, onStart: (QuestionType, Boolean) -> Unit, vm: RouteSetupViewModel = hiltViewModel()) {
+fun RouteSetupScreen(onStart: (RoutePool, Boolean) -> Unit, vm: RouteSetupViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    RouteSetupContent(state, onBack, vm::select, vm::setTimer) { onStart(state.selected, state.timer) }
+    RouteSetupContent(state, vm::select, vm::setTimer) { onStart(state.selected, state.timer) }
 }
 
 @Composable
 fun RouteSetupContent(
     state: RouteSetupUiState,
-    onBack: () -> Unit,
-    onSelect: (QuestionType) -> Unit,
+    onSelect: (RoutePool) -> Unit,
     onTimer: (Boolean) -> Unit,
     onStart: () -> Unit,
 ) {
     val info = state.pools[state.selected] ?: PoolInfo()
     ScreenColumn {
-        TopBar(stringResource(R.string.route_setup_title), onBack)
+        ScreenTitle(stringResource(R.string.route_setup_title), Modifier.padding(top = Spacing.xl), small = true)
         GlassSegmentedControl(
-            listOf(stringResource(R.string.type_basic), stringResource(R.string.type_specialist)),
-            selectedIndex = QuestionType.entries.indexOf(state.selected),
-            onSelect = { onSelect(QuestionType.entries[it]) },
+            RoutePool.entries.map { stringResource(it.title) },
+            selectedIndex = RoutePool.entries.indexOf(state.selected),
+            onSelect = { onSelect(RoutePool.entries[it]) },
         )
         GlassCard(Modifier.fillMaxWidth()) {
             CardHeader(R.drawable.ic_trophy, stringResource(R.string.route_summary_record))
@@ -119,3 +120,11 @@ fun RouteSetupContent(
         )
     }
 }
+
+/** Nazwa puli do wyświetlenia. */
+val RoutePool.title
+    get() = when (this) {
+        RoutePool.BASIC -> R.string.type_basic
+        RoutePool.SPECIALIST -> R.string.type_specialist
+        RoutePool.MIXED -> R.string.pool_mixed
+    }

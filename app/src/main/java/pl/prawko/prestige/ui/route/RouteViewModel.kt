@@ -15,10 +15,11 @@ import pl.prawko.prestige.domain.engine.QuestionTimer
 import pl.prawko.prestige.domain.engine.ShuffleBag
 import pl.prawko.prestige.domain.engine.TimerPhase
 import pl.prawko.prestige.domain.model.Question
-import pl.prawko.prestige.domain.model.QuestionType
+import pl.prawko.prestige.domain.model.RoutePool
 import pl.prawko.prestige.domain.model.RouteSession
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.domain.repository.SettingsRepository
+import pl.prawko.prestige.domain.repository.StatsRepository
 import pl.prawko.prestige.ui.Screen
 import javax.inject.Inject
 
@@ -48,9 +49,10 @@ class RouteViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val repo: QuestionRepository,
     private val settings: SettingsRepository,
+    private val stats: StatsRepository,
 ) : ViewModel() {
     // Argumenty trasy Screen.Route czytane wprost z SavedStateHandle.
-    private val pool = QuestionType.valueOf(checkNotNull(savedState.get<String>("pool")))
+    private val pool = RoutePool.valueOf(checkNotNull(savedState.get<String>("pool")))
     private val timerOn = savedState.get<Boolean>("timer") ?: false
     private val _state = MutableStateFlow(RouteUiState(timerOn = timerOn))
     val state = _state.asStateFlow()
@@ -69,7 +71,8 @@ class RouteViewModel @Inject constructor(
             category = s.category
             autoAdvance = s.autoAdvance
             timer = QuestionTimer(repo.examConfig().first())
-            val ids = repo.ids(category, pool)
+            // Pula mieszana to po prostu oba rodzaje pytań w jednym worku.
+            val ids = pool.types.flatMap { repo.ids(category, it) }
             if (ids.isEmpty()) {
                 _state.update { it.copy(loading = false, emptyPool = true) }
                 return@launch
@@ -113,6 +116,7 @@ class RouteViewModel @Inject constructor(
         val correct = key == q.correct
         val session = st.session.answer(correct)
         _state.update { it.copy(answer = key, session = session, record = maxOf(it.record, session.km)) }
+        viewModelScope.launch { stats.saveProgress(q.id, correct) }
         // Rekord zapisujemy od razu, żeby nie zginął przy zamknięciu aplikacji.
         if (session.km > recordAtStart) viewModelScope.launch { settings.saveRecord(pool, category, session.km) }
         if (correct && autoAdvance) {
@@ -153,6 +157,8 @@ class RouteViewModel @Inject constructor(
     fun summary(): Screen.RouteSummary {
         val s = _state.value.session
         return Screen.RouteSummary(
+            pool = pool.name,
+            timer = timerOn,
             km = s.km,
             accuracy = s.accuracyPercent,
             bestStreak = s.bestStreak,

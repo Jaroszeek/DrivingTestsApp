@@ -12,6 +12,8 @@ Jedyny cel aplikacji to rozwiązywanie testów. Są trzy rzeczy do zrobienia i n
 2. **Nieskończona trasa**: niekończący się strumień pytań z wybranej puli (podstawowe albo specjalistyczne).
 3. **Statystyki i ustawienia** jako dodatek do dwóch powyższych.
 
+Ekran główny to pływający pasek nawigacji z czterema zakładkami: Egzamin, Trasa, Statystyki, Baza. Bazę pytań (lista z wyszukiwaniem, podgląd pytania z poprawną odpowiedzią i wyjaśnieniem) zatwierdził właściciel. Ustawienia otwiera ikona na zakładce Statystyki.
+
 Nie dodawaj kont, logowania, reklam, analityki, czatu, rankingów online ani modułów nauki teorii. Jeśli uważasz, że coś takiego by się przydało, zaproponuj to, ale nie implementuj bez zgody.
 
 Właściciel projektu nie jest zawodowym programistą. Pisz czytelny kod z krótkimi komentarzami po polsku tam, gdzie logika nie jest oczywista. Po każdej większej zmianie napisz w 2 do 4 zdaniach, co zrobiłeś i jak to sprawdzić na emulatorze.
@@ -55,7 +57,8 @@ pl.prawko.prestige
 ├── ui
 │   ├── theme         # Theme.kt (Palette), Type.kt (AppType), Tokens.kt
 │   ├── components    # Glass.kt (design system), AnswerCard, TimerBar, ResultRing, MediaView
-│   ├── home
+│   ├── home          # zakładki z paskiem nawigacji, statystyki
+│   ├── base          # baza pytań: lista z wyszukiwaniem, szczegóły pytania
 │   ├── exam          # wybór wariantu, ekran pytania, ekran wyniku, przegląd
 │   ├── route         # wybór puli, ekran trasy, podsumowanie
 │   ├── settings
@@ -157,7 +160,7 @@ Losowanie: tylko pytania z kategorią wybraną w ustawieniach, bez powtórzeń w
 
 ## Nieskończona trasa
 
-Wybór puli: podstawowe albo specjalistyczne (z kategorii z ustawień).
+Wybór puli: podstawowe, specjalistyczne albo mieszane (obie razem), zawsze z kategorii z ustawień.
 
 Losowanie metodą worka (`ShuffleBag`): potasuj wszystkie ID z puli, podawaj po kolei, po wyczerpaniu potasuj od nowa, pilnując, by pierwsze pytanie nowego worka nie było ostatnim z poprzedniego. Stan worka (lista ID i indeks) trzymaj w DataStore osobno dla każdej puli i kategorii, żeby po zamknięciu aplikacji można było kontynuować.
 
@@ -166,6 +169,10 @@ Po odpowiedzi natychmiast pokaż, czy była poprawna, podświetl poprawną odpow
 Motyw drogi: poprawna odpowiedź = +1 km, licznik serii, zła odpowiedź zeruje serię. Licznik czasu włączany przełącznikiem przed startem (domyślnie wyłączony; gdy włączony, te same czasy co na egzaminie).
 
 Sesja trwa, dopóki użytkownik jej nie zakończy. Podsumowanie: kilometry, skuteczność w procentach, najdłuższa seria w sesji, rekord wszechczasów. Rekordy osobno dla każdej puli.
+
+## Statystyki
+
+Zaliczone pytania: takie, na które ostatnia odpowiedź była dobra (z ukończonego egzaminu albo z trasy; brak odpowiedzi to zła). Tabela `question_progress` w Room, czyszczona razem ze statystykami. Poza tym wyniki egzaminów i rekordy trasy dla każdej puli.
 
 ## Wygląd: „liquid glass” jak w GymTrackerze
 
@@ -199,6 +206,7 @@ Komponenty (`ui/components/Glass.kt` i `Components.kt`):
 6. `TimerBar`: pasek 4 dp w kolorze `Accent`, płynnie maleje, w ostatnich 5 s przechodzi w `Danger`.
 7. `ResultRing`: pierścień wyniku z rosnącym łukiem i odliczaną liczbą punktów.
 8. `MediaView`: media na pełną szerokość, zaokrąglenie 20 dp, 16:9, nad treścią pytania; przy filmie limonkowy przycisk „Start” na środku. Przed pierwszym odtworzeniem film jest całkowicie zasłonięty, a po końcu zatrzymuje się na ostatniej klatce (ponowny „Start”, gdzie wolno powtarzać, stoi w rogu).
+9. `GlassNavBar`: pływająca szklana pigułka z kroplą pod wybraną zakładką (z GymTrackera, bez biblioteki Backdrop). `GlassSearchField`: pole wyszukiwania w kształcie pigułki.
 
 Ruch: przejścia między pytaniami slide + fade (300 ms), animowany licznik kilometrów, sprężynujące zmniejszenie kart i przycisków przy naciśnięciu. Wibracje (`HapticFeedbackType`) przy zatwierdzeniu odpowiedzi, wyłączane w ustawieniach.
 

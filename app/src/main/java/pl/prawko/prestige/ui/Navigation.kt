@@ -13,28 +13,29 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import pl.prawko.prestige.domain.model.ExamVariant
+import pl.prawko.prestige.ui.base.QuestionDetailScreen
 import pl.prawko.prestige.ui.exam.ExamResultScreen
 import pl.prawko.prestige.ui.exam.ExamReviewScreen
 import pl.prawko.prestige.ui.exam.ExamScreen
-import pl.prawko.prestige.ui.exam.ExamSetupScreen
 import pl.prawko.prestige.ui.home.HomeScreen
 import pl.prawko.prestige.ui.onboarding.OnboardingScreen
 import pl.prawko.prestige.ui.route.RouteScreen
-import pl.prawko.prestige.ui.route.RouteSetupScreen
 import pl.prawko.prestige.ui.route.RouteSummaryScreen
 import pl.prawko.prestige.ui.settings.SettingsScreen
 
 /** Bezpieczne typy tras (kotlinx.serialization). */
 object Screen {
     @Serializable data object Onboarding
+    /** Zakładki Egzamin, Trasa, Statystyki i Baza z paskiem nawigacji. */
     @Serializable data object Home
-    @Serializable data object ExamSetup
     @Serializable data class Exam(val variant: ExamVariant)
     @Serializable data class ExamResult(val resultId: Long)
     @Serializable data class ExamReview(val resultId: Long)
-    @Serializable data object RouteSetup
     @Serializable data class Route(val pool: String, val timer: Boolean)
     @Serializable data class RouteSummary(
+        // Pula i licznik, żeby „Nowa trasa” ruszyła od razu z tymi samymi ustawieniami.
+        val pool: String,
+        val timer: Boolean,
         val km: Int,
         val accuracy: Int,
         val bestStreak: Int,
@@ -42,12 +43,14 @@ object Screen {
         val newRecord: Boolean,
     )
     @Serializable data object Settings
+    @Serializable data class QuestionDetail(val id: Int)
 }
 
 private const val ANIM = 300
 
 @Composable
 fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
+    val home = { nav.popBackStack(Screen.Home, inclusive = false) }
     NavHost(
         navController = nav,
         startDestination = start,
@@ -62,13 +65,10 @@ fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
         composable<Screen.Home> {
             HomeScreen(
                 onExam = { nav.navigate(Screen.Exam(it)) },
-                onExamSetup = { nav.navigate(Screen.ExamSetup) },
-                onRoute = { nav.navigate(Screen.RouteSetup) },
+                onRoute = { pool, timer -> nav.navigate(Screen.Route(pool.name, timer)) },
                 onSettings = { nav.navigate(Screen.Settings) },
+                onQuestion = { nav.navigate(Screen.QuestionDetail(it)) },
             )
-        }
-        composable<Screen.ExamSetup> {
-            ExamSetupScreen(onBack = nav::popBackStack, onStart = { nav.navigate(Screen.Exam(it)) })
         }
         composable<Screen.Exam> {
             ExamScreen(
@@ -79,26 +79,22 @@ fun AppNavHost(start: Any, nav: NavHostController = rememberNavController()) {
         }
         composable<Screen.ExamResult> { entry ->
             val id = entry.toRoute<Screen.ExamResult>().resultId
-            ExamResultScreen(
-                onReview = { nav.navigate(Screen.ExamReview(id)) },
-                onNewExam = { nav.navigate(Screen.ExamSetup) { popUpTo(Screen.Home) } },
-                onHome = { nav.popBackStack(Screen.Home, inclusive = false) },
-            )
+            // Zakładka Egzamin z wyborem wariantu jest ekranem głównym, więc „Nowy egzamin” po prostu do niej wraca.
+            ExamResultScreen(onReview = { nav.navigate(Screen.ExamReview(id)) }, onDone = { home() })
         }
         composable<Screen.ExamReview> { ExamReviewScreen(onBack = nav::popBackStack) }
-        composable<Screen.RouteSetup> {
-            RouteSetupScreen(onBack = nav::popBackStack, onStart = { pool, timer -> nav.navigate(Screen.Route(pool.name, timer)) })
-        }
         composable<Screen.Route> {
-            RouteScreen(onEnd = { summary -> nav.navigate(summary) { popUpTo(Screen.RouteSetup) } })
+            RouteScreen(onEnd = { summary -> nav.navigate(summary) { popUpTo(Screen.Home) } })
         }
         composable<Screen.RouteSummary> { entry ->
+            val summary = entry.toRoute<Screen.RouteSummary>()
             RouteSummaryScreen(
-                summary = entry.toRoute(),
-                onAgain = { nav.popBackStack(Screen.RouteSetup, inclusive = false) },
-                onHome = { nav.popBackStack(Screen.Home, inclusive = false) },
+                summary = summary,
+                onAgain = { nav.navigate(Screen.Route(summary.pool, summary.timer)) { popUpTo(Screen.Home) } },
+                onHome = { home() },
             )
         }
         composable<Screen.Settings> { SettingsScreen(onBack = nav::popBackStack) }
+        composable<Screen.QuestionDetail> { QuestionDetailScreen(onBack = nav::popBackStack) }
     }
 }

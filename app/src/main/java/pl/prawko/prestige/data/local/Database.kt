@@ -37,6 +37,17 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE questions ADD COLUMN explanation TEXT")
 }
 
+/** Czy ostatnia odpowiedź na pytanie była dobra (licznik zaliczonych w statystykach). */
+@Entity(tableName = "question_progress")
+data class QuestionProgressEntity(@PrimaryKey val questionId: Int, val correct: Boolean)
+
+/** Wersja 3 dodała postęp pytań; reszta danych zostaje nietknięta. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL(
+        "CREATE TABLE IF NOT EXISTS question_progress (questionId INTEGER NOT NULL, correct INTEGER NOT NULL, PRIMARY KEY(questionId))",
+    )
+}
+
 /** Kategorie w osobnej tabeli z indeksem, żeby filtrowanie było szybkie. */
 @Entity(
     tableName = "question_categories",
@@ -174,14 +185,27 @@ interface ResultDao {
 
     @Query("DELETE FROM exam_results")
     suspend fun deleteAll()
+
+    @Upsert
+    suspend fun upsertProgress(rows: List<QuestionProgressEntity>)
+
+    // Złączenie z kategoriami: pytania usunięte z nowej wersji danych przestają się liczyć.
+    @Query(
+        "SELECT COUNT(*) FROM question_progress p JOIN question_categories c ON c.questionId = p.questionId " +
+            "WHERE c.category = :category AND p.correct = 1",
+    )
+    fun passedCount(category: String): Flow<Int>
+
+    @Query("DELETE FROM question_progress")
+    suspend fun deleteProgress()
 }
 
 @Database(
     entities = [
         QuestionEntity::class, QuestionCategoryEntity::class, MetaEntity::class,
-        ExamResultEntity::class, ExamAnswerEntity::class,
+        ExamResultEntity::class, ExamAnswerEntity::class, QuestionProgressEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

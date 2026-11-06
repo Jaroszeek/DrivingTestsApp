@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import pl.prawko.prestige.data.local.ExamAnswerEntity
 import pl.prawko.prestige.data.local.ExamResultEntity
 import pl.prawko.prestige.data.local.QuestionDao
+import pl.prawko.prestige.data.local.QuestionProgressEntity
 import pl.prawko.prestige.data.local.QuestionWithCategories
 import pl.prawko.prestige.data.local.ResultDao
 import pl.prawko.prestige.data.remote.ExamConfigDto
@@ -100,8 +101,16 @@ class StatsRepositoryImpl @Inject constructor(
             finishedAt = System.currentTimeMillis(),
         )
         val rows = questions.mapIndexed { i, q -> ExamAnswerEntity(resultId = 0, position = i, questionId = q.id, given = answers[q.id]) }
-        return dao.insert(result, rows)
+        val id = dao.insert(result, rows)
+        // Brak odpowiedzi liczy się jak zła, więc pytanie przestaje być zaliczone.
+        dao.upsertProgress(questions.map { QuestionProgressEntity(it.id, answers[it.id] == it.correct) })
+        return id
     }
+
+    override suspend fun saveProgress(questionId: Int, correct: Boolean) =
+        dao.upsertProgress(listOf(QuestionProgressEntity(questionId, correct)))
+
+    override fun passedCount(category: String) = dao.passedCount(category)
 
     override fun stats() = dao.results().map { list ->
         ExamStats(examCount = list.size, passedCount = list.count { it.passed }, last = list.firstOrNull()?.toDomain())
@@ -115,7 +124,10 @@ class StatsRepositoryImpl @Inject constructor(
         return answers.mapNotNull { a -> byId[a.questionId]?.let { ReviewItem(it, a.given) } }
     }
 
-    override suspend fun reset() = dao.deleteAll()
+    override suspend fun reset() {
+        dao.deleteAll()
+        dao.deleteProgress()
+    }
 }
 
 private fun ExamResultEntity.toDomain() = ExamResult(

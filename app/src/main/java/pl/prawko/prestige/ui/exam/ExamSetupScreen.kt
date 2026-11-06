@@ -21,16 +21,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import pl.prawko.prestige.BuildConfig
 import pl.prawko.prestige.R
 import pl.prawko.prestige.domain.model.ExamConfig
 import pl.prawko.prestige.domain.model.ExamVariant
 import pl.prawko.prestige.domain.repository.QuestionRepository
 import pl.prawko.prestige.ui.components.BadgeTone
+import pl.prawko.prestige.ui.components.CardHeader
 import pl.prawko.prestige.ui.components.GlassBadge
 import pl.prawko.prestige.ui.components.GlassCard
 import pl.prawko.prestige.ui.components.ScreenColumn
-import pl.prawko.prestige.ui.components.TopBar
+import pl.prawko.prestige.ui.components.ScreenTitle
 import pl.prawko.prestige.ui.theme.AppType
 import pl.prawko.prestige.ui.theme.Palette
 import pl.prawko.prestige.ui.theme.Sizes
@@ -40,18 +43,28 @@ import javax.inject.Inject
 @HiltViewModel
 class ExamSetupViewModel @Inject constructor(questions: QuestionRepository) : ViewModel() {
     val config = questions.examConfig().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExamConfig.DEFAULT)
+    val updateRequired = questions.dataInfo().map { it.minAppVersion > BuildConfig.VERSION_CODE }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 }
 
 @Composable
-fun ExamSetupScreen(onBack: () -> Unit, onStart: (ExamVariant) -> Unit, vm: ExamSetupViewModel = hiltViewModel()) {
+fun ExamSetupScreen(onStart: (ExamVariant) -> Unit, vm: ExamSetupViewModel = hiltViewModel()) {
     val config by vm.config.collectAsStateWithLifecycle()
-    ExamSetupContent(config, onBack, onStart)
+    val updateRequired by vm.updateRequired.collectAsStateWithLifecycle()
+    ExamSetupContent(config, updateRequired, onStart)
 }
 
 @Composable
-fun ExamSetupContent(config: ExamConfig, onBack: () -> Unit, onStart: (ExamVariant) -> Unit) {
+fun ExamSetupContent(config: ExamConfig, updateRequired: Boolean, onStart: (ExamVariant) -> Unit) {
     ScreenColumn {
-        TopBar(stringResource(R.string.exam_setup_title), onBack)
+        ScreenTitle(stringResource(R.string.exam_setup_title), Modifier.padding(top = Spacing.xl), small = true)
+        // Zakładka Egzamin otwiera się pierwsza, więc tu stoi baner o nowej wersji.
+        if (updateRequired) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                CardHeader(R.drawable.ic_sync, stringResource(R.string.update_title))
+                Text(stringResource(R.string.update_banner), color = Palette.TextSecondary, style = AppType.bodySmall)
+            }
+        }
         for (variant in ExamVariant.entries) {
             val v = config.variant(variant)
             GlassCard(Modifier.fillMaxWidth(), onClick = { onStart(variant) }) {

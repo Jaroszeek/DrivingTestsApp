@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import pl.prawko.prestige.domain.engine.BagState
 import pl.prawko.prestige.domain.model.AppSettings
-import pl.prawko.prestige.domain.model.QuestionType
+import pl.prawko.prestige.domain.model.RoutePool
 import pl.prawko.prestige.domain.repository.SettingsRepository
 import java.io.IOException
 import javax.inject.Inject
@@ -39,8 +39,8 @@ class SettingsRepositoryImpl @Inject constructor(
     private val debugLocal = booleanPreferencesKey("debug_local_data")
 
     // Worek i rekord osobno dla każdej puli i kategorii, np. "bag_BASIC_B".
-    private fun bagKey(pool: QuestionType, cat: String) = stringPreferencesKey("bag_${pool.name}_$cat")
-    private fun recordKey(pool: QuestionType, cat: String) = intPreferencesKey("record_${pool.name}_$cat")
+    private fun bagKey(pool: RoutePool, cat: String) = stringPreferencesKey("bag_${pool.name}_$cat")
+    private fun recordKey(pool: RoutePool, cat: String) = intPreferencesKey("record_${pool.name}_$cat")
 
     override val settings = data.map { p ->
         val d = AppSettings()
@@ -59,23 +59,23 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setRouteTimer(enabled: Boolean) { store.edit { it[routeTimer] = enabled } }
     override suspend fun setDebugLocalData(enabled: Boolean) { store.edit { it[debugLocal] = enabled } }
 
-    override fun bagFlow(pool: QuestionType, category: String) = data.map { p ->
+    override fun bagFlow(pool: RoutePool, category: String) = data.map { p ->
         p[bagKey(pool, category)]?.let { runCatching { json.decodeFromString<BagState>(it) }.getOrNull() }
     }
 
-    override suspend fun bag(pool: QuestionType, category: String) = bagFlow(pool, category).first()
+    override suspend fun bag(pool: RoutePool, category: String) = bagFlow(pool, category).first()
 
-    override suspend fun saveBag(pool: QuestionType, category: String, state: BagState) {
+    override suspend fun saveBag(pool: RoutePool, category: String, state: BagState) {
         store.edit { it[bagKey(pool, category)] = json.encodeToString(state) }
     }
 
     override suspend fun clearBags(category: String) {
-        store.edit { p -> QuestionType.entries.forEach { p.remove(bagKey(it, category)) } }
+        store.edit { p -> RoutePool.entries.forEach { p.remove(bagKey(it, category)) } }
     }
 
-    override fun record(pool: QuestionType, category: String) = data.map { it[recordKey(pool, category)] ?: 0 }
+    override fun record(pool: RoutePool, category: String) = data.map { it[recordKey(pool, category)] ?: 0 }
 
-    override suspend fun saveRecord(pool: QuestionType, category: String, km: Int) {
+    override suspend fun saveRecord(pool: RoutePool, category: String, km: Int) {
         val key = recordKey(pool, category)
         store.edit { p -> if (km > (p[key] ?: 0)) p[key] = km }
     }
