@@ -173,6 +173,8 @@ fun ExamContent(
                     onNext()
                 },
                 modifier = Modifier.fillMaxWidth(),
+                // Bez zaznaczonej odpowiedzi nie da się przejść dalej.
+                enabled = state.selected != null,
             )
         }
     }

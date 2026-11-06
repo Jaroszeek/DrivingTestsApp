@@ -151,7 +151,7 @@ Czas pytania podstawowego: 20 s na zapoznanie się z treścią i mediami, potem 
 
 Czas pytania specjalistycznego: 50 s łącznie.
 
-Brak powrotu do poprzednich pytań. „Następne pytanie” zatwierdza wybór. Brak odpowiedzi po upływie czasu = odpowiedź błędna, automatyczne przejście dalej. Po upływie 25 minut egzamin kończy się, pozostałe pytania liczą się jako błędne.
+Brak powrotu do poprzednich pytań. „Następne pytanie” zatwierdza wybór i jest nieaktywne, dopóki nie zaznaczysz odpowiedzi. Brak odpowiedzi po upływie czasu = odpowiedź błędna, automatyczne przejście dalej. Po upływie 25 minut egzamin kończy się, pozostałe pytania liczą się jako błędne.
 
 Losowanie: tylko pytania z kategorią wybraną w ustawieniach, bez powtórzeń w ramach jednego egzaminu. Jeśli w puli brakuje pytań o danej wadze, dobierz z innej wagi tego samego typu i zapisz ostrzeżenie w logu (nie w UI).
 

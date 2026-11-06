@@ -112,8 +112,8 @@ class ExamViewModel @Inject constructor(
         if (!paused && !finishing && _state.value.phase != TimerPhase.Finished) _state.update { it.copy(selected = key) }
     }
 
-    /** „Następne pytanie” zatwierdza wybór (brak wyboru = odpowiedź błędna). */
-    fun onNext() { if (!paused && !finishing) submit() }
+    /** „Następne pytanie” zatwierdza wybór; bez zaznaczonej odpowiedzi nic nie robi (brak odpowiedzi liczy się tylko po upływie czasu). */
+    fun onNext() { if (!paused && !finishing && _state.value.selected != null) submit() }
 
     /** „Jestem gotowy” albo „Start” przy filmie. */
     fun onReadyPressed() = timer.ready()
