@@ -18,6 +18,7 @@ import pl.prawko.prestige.BuildConfig
 import pl.prawko.prestige.data.local.AppDatabase
 import pl.prawko.prestige.data.local.MIGRATION_1_2
 import pl.prawko.prestige.data.local.MIGRATION_2_3
+import pl.prawko.prestige.data.local.MIGRATION_3_4
 import pl.prawko.prestige.data.local.QuestionDao
 import pl.prawko.prestige.data.local.ResultDao
 import pl.prawko.prestige.data.prefs.SettingsRepositoryImpl
@@ -70,7 +71,7 @@ object AppModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "prestige.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "prestige.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
 
     @Provides
     fun questionDao(db: AppDatabase): QuestionDao = db.questionDao()

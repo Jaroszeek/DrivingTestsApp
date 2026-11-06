@@ -37,6 +37,16 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE questions ADD COLUMN explanation TEXT")
 }
 
+/**
+ * Wersja 4 nic nie zmienia w tabelach. Telefony, które pobrały dane v2 jeszcze bez kolumny
+ * wyjaśnień, mają je puste, a ta sama wersja danych nie jest pobierana drugi raz. Obniżamy
+ * zapisaną wersję danych, żeby najbliższa synchronizacja pobrała pytania jeszcze raz.
+ * Pytania zostają na miejscu, więc bez sieci aplikacja działa dalej.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("UPDATE meta SET dataVersion = 1 WHERE dataVersion > 1")
+}
+
 /** Czy ostatnia odpowiedź na pytanie była dobra (licznik zaliczonych w statystykach). */
 @Entity(tableName = "question_progress")
 data class QuestionProgressEntity(@PrimaryKey val questionId: Int, val correct: Boolean)
@@ -205,7 +215,7 @@ interface ResultDao {
         QuestionEntity::class, QuestionCategoryEntity::class, MetaEntity::class,
         ExamResultEntity::class, ExamAnswerEntity::class, QuestionProgressEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
